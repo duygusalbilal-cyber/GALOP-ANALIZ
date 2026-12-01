@@ -1,0 +1,22 @@
+{
+  "name": "galop-merkezi",
+  "version": "1.0.0",
+  "description": "Türkiye ve dünyadan en iyi galoplar, idman hazırlık analizi, at profilleri ve altılı oluşturucu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "topla": "node scraper/topla.mjs",
+    "topla:kuru": "node scraper/topla.mjs --kuru",
+    "ornek-veri": "python3 scraper/ornek-veri-uret.py",
+    "test:ayristirici": "node scraper/topla.mjs --dosya scraper/test/ornek-tjk-tablo.html --program-dosya scraper/test/ornek-program.html --kuru",
+    "sunucu": "npx serve .",
+    "cap:hazirla": "node scripts/www-hazirla.mjs",
+    "cap:android": "npm run cap:hazirla && npx cap sync android && npx cap open android"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}

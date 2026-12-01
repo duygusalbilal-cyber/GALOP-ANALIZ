@@ -1,0 +1,11 @@
+{
+  "name": "Galop Merkezi",
+  "short_name": "Galop",
+  "description": "En iyi galoplar, idman hazırlık analizi ve altılı oluşturucu",
+  "start_url": "./index.html#/galoplar",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#0f3d2e",
+  "lang": "tr",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

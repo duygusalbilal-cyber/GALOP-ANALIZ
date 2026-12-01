@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d2e">
+  <meta name="description" content="Galop Merkezi — Türkiye ve dünyadan en iyi galoplar, idman hazırlık analizi, at profilleri ve altılı oluşturucu.">
+  <title>Galop Merkezi — En İyi Galoplar ve İdman Analizi</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo" href="#/galoplar">
+        <span class="logo-ikon">🏇</span>
+        <span><b>Galop Merkezi</b><small>Galop · İdman · Altılı analizi</small></span>
+      </a>
+      <div class="ust-sag" id="ustSag"></div>
+    </div>
+  </header>
+
+  <main id="icerik"><div class="bos">Yükleniyor…</div></main>
+
+  <nav class="alt-nav">
+    <a href="#/galoplar" data-nav="galoplar"><span class="i">⏱️</span>Galoplar</a>
+    <a href="#/altili" data-nav="altili"><span class="i">🎫</span>Altılı</a>
+    <a href="#/idman" data-nav="idman"><span class="i">📋</span>İdman</a>
+    <a href="#/atlar" data-nav="atlar"><span class="i">🐎</span>Atlar</a>
+    <a href="#/veri" data-nav="veri"><span class="i">🔄</span>Veri</a>
+  </nav>
+
+  <!-- Paketlenmiş veri (file:// ve Capacitor'da da çalışsın diye script olarak) -->
+  <script src="data/veri.js"></script>
+  <script src="js/yardimci.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/idman-programlari.js"></script>
+  <script src="js/sayfa-galoplar.js"></script>
+  <script src="js/sayfa-altili.js"></script>
+  <script src="js/sayfa-idman.js"></script>
+  <script src="js/sayfa-atlar.js"></script>
+  <script src="js/sayfa-veri.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

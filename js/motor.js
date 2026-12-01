@@ -1,0 +1,307 @@
+/* Veri katmanı + analiz motoru (galop puanı, hazırlık skoru, altılı güç puanı) */
+(function (GM) {
+  const ULKELER = {
+    TR: { ad: "Türkiye", bayrak: "🇹🇷" }, US: { ad: "ABD", bayrak: "🇺🇸" }, AU: { ad: "Avustralya", bayrak: "🇦🇺" },
+    GB: { ad: "İngiltere", bayrak: "🇬🇧" }, IE: { ad: "İrlanda", bayrak: "🇮🇪" }, FR: { ad: "Fransa", bayrak: "🇫🇷" },
+    JP: { ad: "Japonya", bayrak: "🇯🇵" }, HK: { ad: "Hong Kong", bayrak: "🇭🇰" }, AE: { ad: "BAE", bayrak: "🇦🇪" },
+  };
+  GM.ULKELER = ULKELER;
+  GM.ulkeEtiket = (k) => (ULKELER[k] ? `${ULKELER[k].bayrak} ${ULKELER[k].ad}` : k || "—");
+  GM.bayrak = (k) => (ULKELER[k] ? ULKELER[k].bayrak : "🏳️");
+
+  // Derece düzeltme katsayıları (rahat galop daha değerli, çim daha hızlı vb.)
+  const DURUM_K = { R: 1.035, "ÇR": 1.07, "Ç": 1.0, S: 0.99, Z: 0.99 };
+  const PIST_K = { Kum: 1.0, "Çim": 0.985, Sentetik: 0.995 };
+  const PD_K = { Normal: 1, Hafif: 1, Islak: 1.01, Sulu: 1.02, "Ağır": 1.035, "Biraz Yumuşak": 1.015, "Yumuşak": 1.03 };
+  const TUR_K = { Kenter: 1.12 };
+  GM.MESAFELER = [200, 400, 600, 800, 1000, 1200, 1400];
+
+  const V = (GM.V = {
+    hazir: false,
+    veri: null,
+    atlar: new Map(),
+    galoplar: [],
+    atGaloplari: new Map(),
+    kosular: [],
+    gruplar: new Map(), // "mesafe|ırk" -> sıralı efektif dereceler
+  });
+
+  V.refTarih = () => (V.veri && V.veri.kaynak === "ornek" && V.veri.referansTarih) || GM.isoTarih(GM.bugun());
+
+  V.anaMesafe = (g) => Math.max(...Object.keys(g.dereceler || {}).map(Number));
+  V.efektif = (g, m) => {
+    const t = g.dereceler[m];
+    if (!t) return null;
+    return t / (DURUM_K[g.durum] || 1) / (PIST_K[g.pist] || 1) / (PD_K[g.pistDurumu] || 1) / (TUR_K[g.tur] || 1);
+  };
+
+  /** Veriyi (window.GALOP_VERI ya da önbellek) yükler, indeksler. */
+  V.yukle = function (veri) {
+    V.veri = veri || window.GALOP_VERI || { atlar: [], galoplar: [], kosular: [] };
+    V.atlar = new Map((V.veri.atlar || []).map((a) => [a.id, a]));
+    V.galoplar = [];
+    V.atGaloplari = new Map();
+    for (const g0 of V.veri.galoplar || []) {
+      const a = V.atlar.get(g0.atId) || {};
+      const g = { ulke: "TR", ...g0, at: g0.at || a.ad, irk: g0.irk || a.irk, ulke: g0.ulke || a.ulke || "TR", yas: g0.yas || a.yas, cinsiyet: g0.cinsiyet || a.cinsiyet };
+      if (!g.dereceler || !Object.keys(g.dereceler).length) continue;
+      if (!V.atlar.has(g.atId)) V.atlar.set(g.atId, { id: g.atId, ad: g.at, irk: g.irk, ulke: g.ulke, yas: g.yas, cinsiyet: g.cinsiyet, hipodrom: g.hipodrom });
+      g.mesafe = V.anaMesafe(g);
+      V.galoplar.push(g);
+      if (!V.atGaloplari.has(g.atId)) V.atGaloplari.set(g.atId, []);
+      V.atGaloplari.get(g.atId).push(g);
+    }
+    for (const l of V.atGaloplari.values()) l.sort((a, b) => b.tarih.localeCompare(a.tarih));
+    V.galoplar.sort((a, b) => b.tarih.localeCompare(a.tarih));
+    V.kosular = (V.veri.kosular || []).slice().sort((a, b) => (a.tarih + a.hipodrom + String(a.no).padStart(2, "0")).localeCompare(b.tarih + b.hipodrom + String(b.no).padStart(2, "0")));
+
+    // Puanlama grupları
+    V.gruplar = new Map();
+    for (const g of V.galoplar) {
+      for (const m of Object.keys(g.dereceler)) {
+        const k = `${m}|${g.irk || "?"}`;
+        if (!V.gruplar.has(k)) V.gruplar.set(k, []);
+        V.gruplar.get(k).push(V.efektif(g, m));
+      }
+    }
+    for (const l of V.gruplar.values()) l.sort((a, b) => a - b);
+    V._puanOnbellek = new Map();
+    V._hazirlikOnbellek = new Map();
+    V.hazir = true;
+  };
+
+  /** 0-100 arası: aynı mesafe + ırktaki tüm galoplara göre yüzdelik (hızlı = yüksek) */
+  V.puan = (g, m = g.mesafe) => {
+    const anahtar = g.id + "|" + m;
+    if (V._puanOnbellek.has(anahtar)) return V._puanOnbellek.get(anahtar);
+    const l = V.gruplar.get(`${m}|${g.irk || "?"}`);
+    const e = V.efektif(g, m);
+    let p = null;
+    if (l && e != null) {
+      if (l.length < 5) p = 50;
+      else {
+        let lo = 0, hi = l.length;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (l[mid] < e) lo = mid + 1; else hi = mid; }
+        p = Math.round(100 * (1 - lo / (l.length - 1)));
+        p = Math.max(0, Math.min(100, p));
+      }
+    }
+    V._puanOnbellek.set(anahtar, p);
+    return p;
+  };
+
+  V.galoplariAl = (atId, { once, sonra } = {}) =>
+    (V.atGaloplari.get(atId) || []).filter((g) => (!once || g.tarih <= once) && (!sonra || g.tarih >= sonra));
+
+  /** Atın mesafe bazında en iyi dereceleri */
+  V.enIyiDereceler = (atId) => {
+    const s = {};
+    for (const g of V.atGaloplari.get(atId) || []) {
+      for (const [m, t] of Object.entries(g.dereceler)) {
+        if (!s[m] || t < s[m].t) s[m] = { t, g };
+      }
+    }
+    return s;
+  };
+
+  /** En küçük kareler eğimi (puan / galop) */
+  V.egim = (degerler) => {
+    const n = degerler.length;
+    if (n < 3) return 0;
+    const ox = (n - 1) / 2, oy = degerler.reduce((a, b) => a + b, 0) / n;
+    let pay = 0, payda = 0;
+    degerler.forEach((y, x) => { pay += (x - ox) * (y - oy); payda += (x - ox) ** 2; });
+    return payda ? pay / payda : 0;
+  };
+
+  /** Atın genel galop formu: son 30 gündeki en iyi 2 puanın ortalaması */
+  V.atFormPuani = (atId, ref = V.refTarih()) => {
+    const l = V.galoplariAl(atId, { once: ref, sonra: GM.gunEkle(ref, -30) })
+      .filter((g) => g.tur !== "Kenter")
+      .map((g) => V.puan(g))
+      .filter((p) => p != null)
+      .sort((a, b) => b - a);
+    if (!l.length) return null;
+    return Math.round((l[0] + (l[1] ?? l[0])) / 2);
+  };
+
+  // ------------------------------------------------------------------
+  // Hazırlık analizi
+  // ------------------------------------------------------------------
+  V.hazirlik = function (atId, kosu) {
+    const ref = V.refTarih();
+    const kosuTarih = kosu?.tarih || ref;
+    const anahtar = `${atId}|${kosuTarih}|${kosu?.mesafe}|${kosu?.pist}`;
+    if (V._hazirlikOnbellek.has(anahtar)) return V._hazirlikOnbellek.get(anahtar);
+    const sinir = kosuTarih < ref ? kosuTarih : ref;
+    const tum = V.galoplariAl(atId, { once: sinir });
+    const son21 = tum.filter((g) => GM.gunFarki(g.tarih, kosuTarih) <= 21);
+    const son30 = tum.filter((g) => GM.gunFarki(g.tarih, kosuTarih) <= 30);
+    const mesafe = kosu?.mesafe || 1400;
+    const k = [];
+    let skor = 0;
+    const ekle = (puan, max, durum, baslik, acik) => { skor += puan; k.push({ puan, max, durum, baslik, acik }); };
+
+    if (!tum.length) {
+      const sonuc = { skor: 0, kontroller: [{ puan: 0, max: 100, durum: "kotu", baslik: "Galop kaydı yok", acik: "Bu at için hiç galop verisi bulunamadı." }], ozet: "Veri yok", sonGalop: null };
+      V._hazirlikOnbellek.set(anahtar, sonuc);
+      return sonuc;
+    }
+
+    // 1) Son galop zamanlaması (20)
+    const son = tum[0];
+    const fark = GM.gunFarki(son.tarih, kosuTarih);
+    if (fark >= 2 && fark <= 6) ekle(20, 20, "ok", "Son galop zamanlaması ideal", `Son galop koşudan ${fark} gün önce (${GM.kisaTarih(son.tarih)}). 2–6 gün aralığı idealdir.`);
+    else if (fark === 1 || (fark >= 7 && fark <= 9)) ekle(12, 20, "uyari", "Son galop zamanlaması kabul edilebilir", `Son galop koşudan ${fark} gün önce. İdeal aralık 2–6 gün.`);
+    else if (fark >= 10 && fark <= 14) ekle(6, 20, "uyari", "Son galop biraz eski", `Son galop koşudan ${fark} gün önce; keskinlik kaybı olabilir.`);
+    else if (fark <= 0) ekle(10, 20, "uyari", "Koşu günü / sonrası galop", `Seçilen tarihte veya sonrasında galop kaydı var.`);
+    else ekle(0, 20, "kotu", "Uzun süredir galop yok", `Son galop koşudan ${fark} gün önce. Hazırlık eksik görünüyor.`);
+
+    // 2) Galop sıklığı (15)
+    const n21 = son21.length;
+    if (n21 >= 3 && n21 <= 7) ekle(15, 15, "ok", "Düzenli çalışma", `Son 21 günde ${n21} galop.`);
+    else if (n21 >= 8) ekle(11, 15, "uyari", "Yoğun çalışma", `Son 21 günde ${n21} galop — yorgunluk riski.`);
+    else if (n21 === 2) ekle(9, 15, "uyari", "Az galop", `Son 21 günde yalnızca 2 galop.`);
+    else if (n21 === 1) ekle(4, 15, "kotu", "Çok az galop", `Son 21 günde tek galop.`);
+    else ekle(0, 15, "kotu", "Son 21 günde galop yok", "Koşuya hazırlık izlenemiyor.");
+
+    // 3) Mesafeye uygun dayanıklılık (15)
+    const gereken = mesafe >= 1900 ? 1000 : mesafe >= 1500 ? 800 : 600;
+    const uzun = son21.filter((g) => g.mesafe >= gereken);
+    const yakin = son21.filter((g) => g.mesafe >= gereken - 200);
+    if (uzun.length) ekle(15, 15, "ok", "Mesafeye uygun dayanıklılık galopu", `${mesafe}m koşu için son 21 günde ${gereken}m+ galop var (${uzun.length} adet).`);
+    else if (yakin.length) ekle(7, 15, "uyari", "Dayanıklılık galopu kısa kalmış", `${mesafe}m için ${gereken}m+ galop önerilir; en uzunu ${Math.max(...yakin.map((g) => g.mesafe))}m.`);
+    else ekle(0, 15, "kotu", "Dayanıklılık galopu yok", `${mesafe}m koşu için son 21 günde ${gereken}m+ galop bulunamadı.`);
+
+    // 4) Keskinlik: son 10 günde sprint / ≤600m tempolu galop (10)
+    const keskin = tum.filter((g) => GM.gunFarki(g.tarih, kosuTarih) <= 10 && g.mesafe <= 600 && (g.tur === "Sprint" || g.durum === "Ç" || g.durum === "S"));
+    if (keskin.length) ekle(10, 10, "ok", "Hız / keskinlik çalışması var", `Son 10 günde ${keskin.length} kısa tempolu çalışma (en iyisi ${GM.derece(Math.min(...keskin.map((g) => g.dereceler[g.mesafe])))}).`);
+    else ekle(3, 10, "uyari", "Son günlerde hız çalışması yok", "Koşu öncesi kısa ve tempolu bir galop (400–600m) genelde keskinlik sağlar.");
+
+    // 5) Galop kalitesi (25)
+    const puanlar = son21.filter((g) => g.tur !== "Kenter").map((g) => V.puan(g)).filter((p) => p != null);
+    const enIyi = puanlar.length ? Math.max(...puanlar) : null;
+    if (enIyi != null) {
+      const p = Math.round((25 * enIyi) / 100);
+      ekle(p, 25, enIyi >= 70 ? "ok" : enIyi >= 45 ? "uyari" : "kotu", `Galop kalitesi: ${enIyi}/100`, `Son 21 gündeki en iyi galobu, aynı mesafe ve ırktaki tüm galopların %${enIyi}'inden iyi.`);
+    } else ekle(0, 25, "kotu", "Galop kalitesi ölçülemedi", "Son 21 günde değerlendirilebilir galop yok.");
+
+    // 6) Form eğilimi (10)
+    const sonAlti = tum.filter((g) => g.tur !== "Kenter").slice(0, 6).reverse().map((g) => V.puan(g)).filter((p) => p != null);
+    const e = V.egim(sonAlti);
+    if (sonAlti.length < 3) ekle(5, 10, "uyari", "Form eğilimi belirsiz", "Eğilim için yeterli galop yok.");
+    else if (e > 2) ekle(10, 10, "ok", "Form yükselişte", `Son ${sonAlti.length} galopta puan her galopta ortalama +${e.toFixed(1)} artıyor.`);
+    else if (e >= -2) ekle(6, 10, "uyari", "Form yatay", `Son ${sonAlti.length} galopta belirgin değişim yok.`);
+    else ekle(2, 10, "kotu", "Form düşüşte", `Son ${sonAlti.length} galopta puan ortalama ${e.toFixed(1)} geriliyor.`);
+
+    // 7) Pist uyumu (5)
+    if (kosu?.pist) {
+      const ayni = son30.filter((g) => g.pist === kosu.pist);
+      if (ayni.length) ekle(5, 5, "ok", `${kosu.pist} pistte çalışmış`, `Son 30 günde ${ayni.length} galop ${kosu.pist} pistte.`);
+      else ekle(2, 5, "uyari", `${kosu.pist} pistte çalışmamış`, `Son 30 günde koşacağı pist türünde galop yok.`);
+    } else ekle(3, 5, "uyari", "Pist bilinmiyor", "Koşu pisti seçilmedi.");
+
+    const ozet = skor >= 75 ? "Hazır" : skor >= 55 ? "Büyük ölçüde hazır" : skor >= 35 ? "Eksikleri var" : "Hazır değil";
+    const sonuc = { skor: Math.round(skor), kontroller: k, ozet, sonGalop: son, gunFark: fark };
+    V._hazirlikOnbellek.set(anahtar, sonuc);
+    return sonuc;
+  };
+
+  // ------------------------------------------------------------------
+  // Altılı: koşu içi güç puanı ve olasılıklar
+  // ------------------------------------------------------------------
+  const sonAltiForm = (s) => {
+    if (!s) return null;
+    const d = String(s).replace(/[^0-9]/g, "").split("").map((c) => (c === "0" ? 10 : +c));
+    if (!d.length) return null;
+    // son koşular daha ağırlıklı (sağdaki en son)
+    let top = 0, ag = 0;
+    d.forEach((x, i) => { const w = i + 1; top += w * Math.max(0, 11 - x) / 10; ag += w; });
+    return Math.round((100 * top) / ag);
+  };
+
+  V.AGIRLIK = { hazirlik: 0.4, galop: 0.35, hp: 0.12, form: 0.13 };
+
+  V.kosuAnalizi = function (kosu) {
+    const hps = kosu.kosanlar.map((k) => k.hp).filter((x) => x != null);
+    const hpMin = Math.min(...hps), hpMax = Math.max(...hps);
+    const satirlar = kosu.kosanlar.map((k) => {
+      const h = V.hazirlik(k.atId, kosu);
+      const galop = V.atFormPuani(k.atId, kosu.tarih < V.refTarih() ? kosu.tarih : V.refTarih()) ?? 30;
+      const hp = k.hp != null && hpMax > hpMin ? (100 * (k.hp - hpMin)) / (hpMax - hpMin) : 50;
+      const form = sonAltiForm(k.son6) ?? 45;
+      const A = V.AGIRLIK;
+      const guc = A.hazirlik * h.skor + A.galop * galop + A.hp * hp + A.form * form;
+      const enIyi = V.enIyiDereceler(k.atId);
+      return { ...k, hazirlik: h, galopPuani: galop, hpN: Math.round(hp), formN: form, guc: Math.round(guc * 10) / 10, enIyi };
+    });
+    // softmax -> kazanma olasılığı (model)
+    const T = 13; // sıcaklık: büyüdükçe olasılıklar dengelenir
+    const mx = Math.max(...satirlar.map((s) => s.guc));
+    const us = satirlar.map((s) => Math.exp((s.guc - mx) / T));
+    const top = us.reduce((a, b) => a + b, 0);
+    satirlar.forEach((s, i) => (s.olasilik = us[i] / top));
+    satirlar.sort((a, b) => b.guc - a.guc);
+    satirlar.forEach((s, i) => (s.sira = i + 1));
+    return satirlar;
+  };
+
+  /**
+   * Bütçeye göre kupon: her ayakta en güçlü atla başlar; kombinasyon maliyetini
+   * en az artırıp kapsama olasılığını en çok artıran atı ekleyerek ilerler.
+   */
+  V.kuponOlustur = function (ayaklar, { butce, birimFiyat, strateji = "dengeli", sabit = {} }) {
+    const secim = ayaklar.map((a, i) => (sabit[i] && sabit[i].length ? [...sabit[i]] : [a.satirlar[0].no]));
+    const kilitli = ayaklar.map((_, i) => !!(sabit[i] && sabit[i].length));
+    const maliyet = () => secim.reduce((m, s) => m * s.length, 1) * birimFiyat;
+    const kapsama = (i) => ayaklar[i].satirlar.filter((s) => secim[i].includes(s.no)).reduce((a, s) => a + s.olasilik, 0);
+    const maxAt = strateji === "banko" ? 3 : strateji === "genis" ? 8 : 5;
+    let dongu = 0;
+    while (dongu++ < 200) {
+      let enIyi = null;
+      for (let i = 0; i < ayaklar.length; i++) {
+        if (kilitli[i] || secim[i].length >= Math.min(maxAt, ayaklar[i].satirlar.length)) continue;
+        const aday = ayaklar[i].satirlar.find((s) => !secim[i].includes(s.no));
+        if (!aday) continue;
+        const yeniMaliyet = (maliyet() / secim[i].length) * (secim[i].length + 1);
+        if (yeniMaliyet > butce) continue;
+        const k = kapsama(i);
+        const kazanc = Math.log((k + aday.olasilik) / k);         // kapsama olasılığındaki log artış
+        const bedel = Math.log((secim[i].length + 1) / secim[i].length); // maliyetteki log artış
+        let oran = kazanc / bedel;
+        if (strateji === "banko") oran *= aday.olasilik > 0.18 ? 1 : 0.5;
+        if (!enIyi || oran > enIyi.oran) enIyi = { i, no: aday.no, oran };
+      }
+      if (!enIyi) break;
+      secim[enIyi.i].push(enIyi.no);
+    }
+    const toplamKapsama = ayaklar.reduce((p, _, i) => p * kapsama(i), 1);
+    return { secim, kombinasyon: secim.reduce((m, s) => m * s.length, 1), tutar: maliyet(), kapsama: toplamKapsama, ayakKapsama: ayaklar.map((_, i) => kapsama(i)) };
+  };
+
+  // ------------------------------------------------------------------
+  // Uzaktan güncel veri (GitHub'daki günlük veri.json)
+  // ------------------------------------------------------------------
+  V.UZAK_VARSAYILAN = "data/veri.json";
+  V.uzaktanGuncelle = async function (sessiz) {
+    const url = GM.depo.al("uzakUrl", "") || (location.protocol.startsWith("http") ? V.UZAK_VARSAYILAN : "");
+    if (!url) { if (!sessiz) GM.toast("Uzak veri adresi ayarlı değil (Veri sekmesi)"); return false; }
+    try {
+      const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const v = await r.json();
+      if (!v.galoplar) throw new Error("Geçersiz veri");
+      if (V.veri && v.guncelleme && V.veri.guncelleme && v.guncelleme <= V.veri.guncelleme && !GM.depo.al("iceAktarilan", null)) {
+        if (!sessiz) GM.toast("Veri zaten güncel");
+        return false;
+      }
+      if (GM.depo.al("iceAktarilan", null)) return false; // kullanıcı kendi verisini yüklemiş, üzerine yazma
+      V.yukle(v);
+      if (!sessiz) GM.toast(`Güncellendi: ${v.galoplar.length} galop`);
+      return true;
+    } catch (e) {
+      if (!sessiz) GM.toast("Güncelleme alınamadı: " + e.message);
+      return false;
+    }
+  };
+})(window.GM);

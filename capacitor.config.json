@@ -1,0 +1,6 @@
+{
+  "appId": "com.galopmerkezi.app",
+  "appName": "Galop Merkezi",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0f3d2e" }
+}
