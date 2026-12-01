@@ -58,7 +58,7 @@
       "ulke": "TR",
       "aktif": true,
       "url": "https://www.tjk.org/TR/YarisSever/Query/Page/IdmanIstatistikleri",
-      "gunSayisi": 3,
+      "gunSayisi": 1,
       "tabanUrl": "https://www.tjk.org",
       "_not": "TJK İdman İstatistikleri veri uç noktası (Query/Data/IdmanIstatistikleri). Her çalışmada son 'gunSayisi' günün galopları, ilk çalışmada 'ilkCalismaGunSayisi' gün geriye gidilir; ayrıca programdaki her şehir için koşu tarihine göre koşacak atların galopları sorgulanır. TJK'nın robots.txt dosyası bu sorgu sayfasını otomatik erişime kapatıyor; kullanmadan önce TJK'dan izin almanız önerilir.",
       "tip": "tjk-idman",

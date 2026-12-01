@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { tablolariAyristir, dereceSaniye, tarihISO, sutunBul, getir } from "./lib/html-tablo.mjs";
+import { tablolariAyristir, dereceSaniye, tarihISO, sutunBul, getir, bekle } from "./lib/html-tablo.mjs";
 import { programAyristir } from "./lib/program.mjs";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -423,18 +423,24 @@ async function main() {
       // yanıt verdiği için birkaç sorgu aynı anda yürütülür.
       const atlarSirali = [...new Map(yeniProgram.slice().sort((a, b) => b.tarih.localeCompare(a.tarih))
         .flatMap((k) => k.kosanlar.filter((r) => r.tjkAtId).map((r) => [r.tjkAtId, r]))).values()];
-      let tamam = 0, hata = 0;
-      await paralel(atlarSirali, Number(process.env.ESZAMANLI) || 5, async (r) => {
+      // Galobu hiç olmayan atlar önce (önceki çalışmalarda alınamayanlar)
+      const mevcutAtlar = new Set(mevcutVeri().galoplar.map((g) => g.atId));
+      atlarSirali.sort((a, b) => (mevcutAtlar.has(a.atId) ? 1 : 0) - (mevcutAtlar.has(b.atId) ? 1 : 0));
+      let tamam = 0, hata = 0, artArdaHata = 0;
+      // TJK sunucusunu yormamak için varsayılan: tek tek, aralıklı sorgu
+      await paralel(atlarSirali, Number(process.env.ESZAMANLI) || 1, async (r) => {
         if (Date.now() > BITIS) return;
+        if (artArdaHata >= 8) { await bekle(60000); artArdaHata = 0; } // üst üste hata: 1 dk ara ver
         const url = `https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=${r.tjkAtId}`;
         try {
-          const html = await getir(url, { gecikmeMs: 300, deneme: 2, zamanAsimiMs: 75000 });
+          const html = await getir(url, { gecikmeMs: 4000, deneme: 1, zamanAsimiMs: 75000 });
+          artArdaHata = 0;
           let tablolar = tablolariAyristir(html);
           if (!tablolar.length && /<tr/i.test(html)) tablolar = tablolariAyristir(`<table><tr>${TJK_IDMAN_BASLIKLARI.map((b) => `<th>${b}</th>`).join("")}</tr>${html}</table>`);
           for (const t of tablolar) for (const g of tablodanGaloplar(t, { ad: "TJK İdman İstatistikleri", ulke: "TR", sabitAt: { ad: r.at, atId: r.atId } })) yeni.push(g);
           tamam++;
           if (tamam === 1) raporla(`At galop geçmişi örneği: ${r.at}`, url, html);
-        } catch (e) { hata++; if (hata <= 3) raporla(`At galop geçmişi hatası: ${r.at}`, url, null, e.message); }
+        } catch (e) { hata++; artArdaHata++; if (hata <= 3) raporla(`At galop geçmişi hatası: ${r.at}`, url, null, e.message); }
       });
       rapor.push(`At galop geçmişi: ${tamam} başarılı, ${hata} hatalı, ${atlarSirali.length} at\n`);
       console.log(`  ${tamam}/${atlarSirali.length} atın galop geçmişi alındı (${hata} hata)`);
