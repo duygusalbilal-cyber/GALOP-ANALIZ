@@ -1,8 +1,30 @@
-# Keşif 2026-12-01T21:46:19.642Z
+# Keşif 2026-12-01T21:48:42.283Z
 
-## hipodromx-galop-bugun
-- https://www.hipodromx.com/galop.aspx
-- HTTP 200, 180615 karakter, 3010 ms, 0 tablo
+## hx-ist-tur0
+- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=0
+- HTTP 200, 190684 karakter, 2144 ms, 0 tablo
+- Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
+- Linkler:
+  - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=30.11.2026&Page=0&Tur=0
+  - galop.aspx?Page=1
+  - galop.aspx?Page=2
+  - galop.aspx?Tarih=02.12.2026&ComboId=1&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=6&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=16&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=21&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=23&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=34&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=35&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=63&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
+  - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
+
+- Sayfa bilgisi: yok · satır: 22
+## hx-ist-tur1
+- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=1
+- HTTP 200, 181305 karakter, 455 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda ‖ Aradığınız Kriterlere Uygun Galop Bulunamadı!
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -21,9 +43,10 @@
   - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
   - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
 
-## hipodromx-galop-tarih
-- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
-- HTTP 200, 276103 karakter, 892 ms, 0 tablo
+- Sayfa bilgisi: yok · satır: 20
+## hx-ist-tur2
+- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=2
+- HTTP 200, 190693 karakter, 281 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -42,9 +65,10 @@
   - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
   - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
 
-## hipodromx-galop-tarih-p1
-- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=1&Tur=0
-- HTTP 200, 215564 karakter, 428 ms, 0 tablo
+- Sayfa bilgisi: yok · satır: 22
+## hx-ist-3011
+- https://www.hipodromx.com/galop.aspx?Tarih=30.11.2026&ComboId=34&Tur=0
+- HTTP 200, 276131 karakter, 292 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -63,10 +87,11 @@
   - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
   - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
 
-## hipodromx-program
-- https://www.hipodromx.com/program.aspx
-- HTTP 200, 236090 karakter, 431 ms, 0 tablo
-- Galop/İdman geçen metinler: Taylar İdmanda ‖ Galop
+- Sayfa bilgisi: Sayfa 1-2 (23 At) · satır: 40
+## hx-adana
+- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
+- HTTP 200, 195331 karakter, 266 ms, 0 tablo
+- Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
   - galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
@@ -84,27 +109,26 @@
   - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
   - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
 
-## pegadrom-galoplar
-- https://www.pegadrom.com/galoplar
-- HTTP 200, 301173 karakter, 1501 ms, 0 tablo
-- Galop/İdman geçen metinler: At Yarışı Galopları | Güncel İdman Dereceleri | Pegadrom ‖ Galoplar ‖ Güncel At Yarışı Galopları ve İdman Dereceleri ‖ Galop Skor Tablosu ‖ Galop verisinden çalışma notu al ‖ İstanbul / Kum / Galop / NORMAL / Rahat ‖ Ankara / Kum / Galop / NORMAL / Rahat ‖ Bursa / Kum / Galop / NORMAL / Rahat ‖ Bursa / Kum / Galop / ISLAK / Rahat ‖ İstanbul / Kum / Galop / İç ‖ Galop ‖ ISTANBUL / Galop ‖ İstanbul / Kum / Galop / NEMLİ / Rahat ‖ Pegadrom Galop Skor Tablosu Nasıl Okunur? ‖ Son Galoplar ve Son İş Neden Önemlidir?
+- Sayfa bilgisi: yok · satır: 23
+## hx-tum-ps
+- https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0&PageSize=500
+- HTTP 200, 276048 karakter, 279 ms, 0 tablo
+- Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
-  - https://www.pegadrom.com/galoplar
-  - https://www.pegadrom.com/assets/css/galoplar-page.css?v=1795807626
-  - https://www.pegadrom.com/giris?redirect=https%3A%2F%2Fwww.pegadrom.com%2Fgaloplar
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/11/228629-107624.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/10/228240-107624.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/10/228008-107624.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/11/228538-106648.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/10/228278-106648.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/10/228018-106648.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/12/228862-104506.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/10/228242-104506.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/9/227698-104506.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/12/228862-103158.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/11/228511-103158.mp4
-  - https://video-cdn.tjk.org/videoftp/idmanpisti/2026/11/228381-103158.mp4
+  - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=30.11.2026&Page=0&Tur=0
+  - galop.aspx?Page=1
+  - galop.aspx?Page=2
+  - galop.aspx?Tarih=02.12.2026&ComboId=1&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=6&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=16&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=21&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=23&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=34&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=35&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=63&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=41&Tur=0
+  - galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0
 
-## idmanmerkezi
-- https://idmanmerkezi.com/tr/hipodromx
-- HATA: fetch failed (45 ms)
+- Sayfa bilgisi: Sayfa 1-3 (48 At) · satır: 40
