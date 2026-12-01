@@ -50,7 +50,9 @@
         "id": 10
       }
     ],
-    "atSayfalariniGez": false
+    "atSayfalariniGez": false,
+    "atGecmisiSorgula": false,
+    "_not2": "atGecmisiSorgula: her koşacak atın galop geçmişini ayrı ayrı sorgular. TJK bu sorgulara GitHub sunucularından çoğunlukla 502/504 döndürdüğü için kapalıdır."
   },
   "kaynaklar": [
     {

@@ -428,6 +428,8 @@ async function main() {
       atlarSirali.sort((a, b) => (mevcutAtlar.has(a.atId) ? 1 : 0) - (mevcutAtlar.has(b.atId) ? 1 : 0));
       let tamam = 0, hata = 0, artArdaHata = 0;
       // TJK sunucusunu yormamak için varsayılan: tek tek, aralıklı sorgu
+      // TJK at bazlı sorgulara GitHub sunucularından çoğunlukla 502/504 dönüyor; varsayılan kapalı
+      if (!CONFIG.programlar?.atGecmisiSorgula) atlarSirali.length = 0;
       await paralel(atlarSirali, Number(process.env.ESZAMANLI) || 1, async (r) => {
         if (Date.now() > BITIS) return;
         if (artArdaHata >= 8) { await bekle(60000); artArdaHata = 0; } // üst üste hata: 1 dk ara ver
