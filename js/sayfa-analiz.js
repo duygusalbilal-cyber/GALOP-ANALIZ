@@ -12,14 +12,14 @@
       <div class="satir" style="justify-content:space-between;align-items:flex-start">
         <div>
           <h2 style="margin:0">${k.no}. Koşu ${k.altiliAyak ? `<span class="rozet sari">${k.altiliAyak}. ayak</span>` : ""}</h2>
-          <div class="alt-baslik" style="margin:2px 0 0">${GM.esc(k.saat || "")} · ${k.mesafe}m ${GM.esc(k.pist || "")} · ${GM.irkRozet(k.irk)} · ${GM.esc(k.cins || "")}${k.yasGrubu ? " · " + GM.esc(k.yasGrubu) + " yaş" : ""} · ${d.satirlar.length} at</div>
+          <div class="alt-baslik" style="margin:2px 0 0">${d.satirlar.some((x) => x.ortalama) ? '<span class="rozet yesil">📊 Ortalama galoplar eklendi</span> ' : ""}${GM.esc(k.saat || "")} · ${k.mesafe}m ${GM.esc(k.pist || "")} · ${GM.irkRozet(k.irk)} · ${GM.esc(k.cins || "")}${k.yasGrubu ? " · " + GM.esc(k.yasGrubu) + " yaş" : ""} · ${d.satirlar.length} at</div>
         </div>
       </div>
 
       <div class="izgara" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-        ${ozetKutu("🥇 Galoplarda önde", d.lider, (s) => `${gd(s.enIyiGalop)} · puan ${s.enIyiGalop?.puan ?? "—"}`)}
-        ${ozetKutu("⚡ Önden gidebilir", d.hizli, (s) => gd(s.hiz))}
-        ${ozetKutu("🏁 Arkadan gelebilir", d.bitirici, (s) => `son 400: <b class="num">${GM.derece(s.son400.t)}</b>`)}
+        ${ozetKutu("🥇 Galoplarda önde", d.lider, (s) => (s.ortalama ? `ort. 800m <b class="num">${GM.derece(s.ortalama.ort["800"])}</b> · puan ${s.galopPuani}` : `${gd(s.enIyiGalop)} · puan ${s.enIyiGalop?.puan ?? "—"}`))}
+        ${ozetKutu("⚡ Önden gidebilir", d.hizli, (s) => (s.ortalama ? `ort. 600m <b class="num">${GM.derece(s.ortalama.ort["600"])}</b>` : gd(s.hiz)))}
+        ${ozetKutu("🏁 Arkadan gelebilir", d.bitirici, (s) => `son 400${s.ortalama ? " ort." : ""}: <b class="num">${GM.derece(s.ortalama ? s.ortalama.ort["400"] : s.son400.t)}</b>`)}
         ${d.bombalar.length ? d.bombalar.map((b) => ozetKutu("💣 Bomba adayı", b, (s) => `kâğıtta ${s.kagitRank}., galopta ${s.galopRank}.`)).join("") : ozetKutu("💣 Bomba adayı", null)}
       </div>
 
@@ -28,7 +28,7 @@
       </div>
 
       <div class="tablo-sar"><table class="t">
-        <thead><tr><th>Galop<br>sırası</th><th>No</th><th>At</th><th>Rol</th><th>En iyi galop (21 gün)</th><th>Son 400</th><th>Son galop</th><th>Hazırlık</th><th>Form</th><th>Kâğıt<br>sırası</th><th>Olasılık*</th></tr></thead>
+        <thead><tr><th>Galop<br>sırası</th><th>No</th><th>At</th><th>Rol</th><th>En iyi galop (21 gün)</th><th>Ort. galop<br>400 / 600 / 800 / 1000</th><th>Son 400</th><th>Son galop</th><th>Hazırlık</th><th>Form</th><th>Kâğıt<br>sırası</th><th>Olasılık*</th></tr></thead>
         <tbody>${satirlar.map((s) => {
           const sg = s.hazirlik.sonGalop;
           const egilim = s.egim > 2 ? "📈" : s.egim < -2 ? "📉" : "➡️";
@@ -38,9 +38,10 @@
             <td><a href="#/at/${encodeURIComponent(s.atId)}"><b>${GM.esc(s.at)}</b></a><br><small>${GM.esc(s.jokey || "")}${s.kilo ? " · " + s.kilo + " kg" : ""}${s.hp != null ? " · HP " + s.hp : ""}</small></td>
             <td style="white-space:normal;min-width:120px">${s.roller.map(GM.rolRozet).join(" ") || ""}</td>
             <td>${s.enIyiGalop ? `${gd(s.enIyiGalop)} <small>p${s.enIyiGalop.puan}</small>` : "—"}</td>
+            <td class="num">${s.ortalama ? ["400", "600", "800", "1000"].map((m) => (s.ortalama.ort[m] != null ? GM.derece(s.ortalama.ort[m]).replace(/^0\./, "") : "–")).join(" / ") + ` <small>p${s.ortalama.puan ?? "—"}</small>` : "—"}</td>
             <td>${s.son400 ? `<span class="num">${GM.derece(s.son400.t)}</span> <small>p${s.son400.puan}</small>` : "—"}</td>
             <td>${sg ? `${GM.kisaTarih(sg.tarih)} <small>(${s.hazirlik.gunFark}g önce)</small>` : "—"}</td>
-            <td><span class="rozet ${s.hazirlik.skor >= 70 ? "yesil" : s.hazirlik.skor >= 45 ? "sari" : "kirmizi"}">${s.hazirlik.skor}</span></td>
+            <td>${s.hazirlik.veriYok ? '<span class="rozet" title="TJK galop kaydı yok">—</span>' : `<span class="rozet ${s.hazirlik.skor >= 70 ? "yesil" : s.hazirlik.skor >= 45 ? "sari" : "kirmizi"}">${s.hazirlik.skor}</span>`}</td>
             <td>${egilim} <small>${GM.esc(s.son6 || "")}</small></td>
             <td class="n">${s.kagitRank}</td>
             <td class="n">%${(s.olasilik * 100).toFixed(0)}</td>
@@ -103,9 +104,9 @@
       </div>
 
       <div class="izgara" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-        <div class="kart"><h3 class="mt0">🎯 Günün bankoları</h3>${liste(bankolar, (s) => `olasılık %${(s.olasilik * 100).toFixed(0)} · hazırlık ${s.hazirlik.skor}`)}</div>
-        <div class="kart"><h3 class="mt0">💣 Günün bombaları</h3>${liste(bombalar, (s) => `kâğıtta ${s.kagitRank}. → galopta ${s.galopRank}. · hazırlık ${s.hazirlik.skor}`)}</div>
-        <div class="kart"><h3 class="mt0">⚠️ Şüpheli favoriler</h3>${liste(supheliler, (s) => `kâğıtta ${s.kagitRank}. · galopta ${s.galopRank}. · hazırlık ${s.hazirlik.skor}`)}</div>
+        <div class="kart"><h3 class="mt0">🎯 Günün bankoları</h3>${liste(bankolar, (s) => `olasılık %${(s.olasilik * 100).toFixed(0)} · hazırlık ${s.hazirlik.veriYok ? "—" : s.hazirlik.skor}`)}</div>
+        <div class="kart"><h3 class="mt0">💣 Günün bombaları</h3>${liste(bombalar, (s) => `kâğıtta ${s.kagitRank}. → galopta ${s.galopRank}. · hazırlık ${s.hazirlik.veriYok ? "—" : s.hazirlik.skor}`)}</div>
+        <div class="kart"><h3 class="mt0">⚠️ Şüpheli favoriler</h3>${liste(supheliler, (s) => `kâğıtta ${s.kagitRank}. · galopta ${s.galopRank}. · hazırlık ${s.hazirlik.veriYok ? "—" : s.hazirlik.skor}`)}</div>
       </div>
 
       <details class="acilir"><summary>ℹ️ Roller ne anlama geliyor?</summary><div><dl class="terim">

@@ -252,7 +252,41 @@
 
   V.AGIRLIK = { hazirlik: 0.4, galop: 0.35, hp: 0.12, form: 0.13 };
 
+  // ------------------------------------------------------------------
+  // Elle eklenen "ortalama galop" dereceleri (data/elle-galoplar.js)
+  // ------------------------------------------------------------------
+  V.ortalamaBul = (kosu, at) => {
+    const l = (window.GALOP_ELLE && window.GALOP_ELLE.ortalamalar) || [];
+    const id = GM.atSlug(GM.temizAd(at));
+    return l.find((o) => o.tarih === kosu.tarih && o.hipodrom === kosu.hipodrom && GM.atSlug(o.at) === id) || null;
+  };
+  /** Koşu içinde ortalama galop dereceleri sıralaması: no -> { ort, puan, p400, pHiz } (0-100, hızlı = yüksek) */
+  V.ortalamaPuanlari = function (kosu) {
+    const sonuc = new Map();
+    const kayit = kosu.kosanlar.map((k) => ({ no: k.no, o: V.ortalamaBul(kosu, k.at) })).filter((x) => x.o && Object.keys(x.o.ortalama).length);
+    if (kayit.length < Math.max(3, kosu.kosanlar.length / 2)) return sonuc;
+    const yuzdelik = (m) => {
+      const l = kayit.filter((x) => x.o.ortalama[m] != null).sort((a, b) => a.o.ortalama[m] - b.o.ortalama[m]);
+      const r = new Map();
+      if (l.length < 3) return r;
+      l.forEach((x, i) => r.set(x.no, Math.round(100 * (1 - i / (l.length - 1)))));
+      return r;
+    };
+    const P = Object.fromEntries(["400", "600", "800", "1000", "1200"].map((m) => [m, yuzdelik(m)]));
+    // koşu mesafesine göre mesafe ağırlıkları; 400 = son 400 (bitiriş)
+    const uzun = (kosu.mesafe || 1400) >= 1700;
+    const W = { 400: 1.5, 600: 1, 800: 1.2, 1000: uzun ? 1.3 : 0.8, 1200: uzun ? 1.2 : 0.5 };
+    for (const x of kayit) {
+      let top = 0, ag = 0;
+      for (const m of Object.keys(W)) { const v = P[m].get(x.no); if (v != null) { top += v * W[m]; ag += W[m]; } }
+      const p6 = P["600"].get(x.no), p8 = P["800"].get(x.no);
+      sonuc.set(x.no, { ort: x.o.ortalama, puan: ag ? Math.round(top / ag) : null, p400: P["400"].get(x.no) ?? null, pHiz: p6 != null && p8 != null ? Math.round((p6 + p8) / 2) : p6 ?? p8 ?? null });
+    }
+    return sonuc;
+  };
+
   V.kosuAnalizi = function (kosu) {
+    const ortP = V.ortalamaPuanlari(kosu);
     const hps = kosu.kosanlar.map((k) => k.hp).filter((x) => x != null);
     const hpMin = Math.min(...hps), hpMax = Math.max(...hps);
     const satirlar = kosu.kosanlar.map((k) => {
@@ -262,11 +296,13 @@
       const form = sonAltiForm(k.son6) ?? 45;
       const A = V.AGIRLIK;
       // Galop verisi olmayan atlar cezalandırılmaz: hazırlık ve galop yerine nötr değer kullanılır
-      const hz = h.veriYok ? 45 : h.skor;
-      const gp = h.veriYok ? 40 : galop;
+      const op = ortP.get(k.no);
+      const hz = h.veriYok ? (op?.puan != null ? 50 : 45) : h.skor;
+      // Ortalama galop varsa: galop verisi olmayan atta tek başına, olan atta yarı yarıya kullanılır
+      const gp = op?.puan != null ? (h.veriYok ? op.puan : 0.5 * op.puan + 0.5 * galop) : h.veriYok ? 40 : galop;
       const guc = A.hazirlik * hz + A.galop * gp + A.hp * hp + A.form * form;
       const enIyi = V.enIyiDereceler(k.atId);
-      return { ...k, hazirlik: h, galopPuani: galop, hpN: Math.round(hp), formN: form, guc: Math.round(guc * 10) / 10, enIyi };
+      return { ...k, hazirlik: h, galopPuani: op?.puan != null ? Math.round(gp) : galop, ortalama: op || null, hpN: Math.round(hp), formN: form, guc: Math.round(guc * 10) / 10, enIyi };
     });
     // softmax -> kazanma olasılığı (model)
     const T = 17; // sıcaklık: büyüdükçe olasılıklar dengelenir (gerçek veride favori ~%25-45)
@@ -329,6 +365,7 @@
       s.galop21 = l.length;
       s.kagit = 0.5 * s.hpN + 0.5 * s.formN;                 // kâğıt üstü güç (handikap + son yarışlar)
       s.galopGuc = s.hazirlik.veriYok ? 30 : 0.6 * (enIyi?.puan ?? 25) + 0.4 * s.hazirlik.skor; // galop + hazırlık gücü
+      if (s.ortalama?.puan != null) s.galopGuc = s.hazirlik.veriYok ? 0.85 * s.ortalama.puan + 0.15 * 50 : 0.6 * s.ortalama.puan + 0.4 * s.galopGuc;
       s.roller = [];
     }
     const sirala = (f) => satirlar.slice().sort((a, b) => f(b) - f(a));
@@ -339,14 +376,19 @@
     satirlar.forEach((s) => { s.galopRank = rank(galopSira, s); s.kagitRank = rank(kagitSira, s); });
 
     const lider = galopSira[0];
-    const bitirici = sirala((s) => s.son400?.puan ?? -1).find((s) => s.son400);
-    const hizli = sirala((s) => s.hiz?.puan ?? -1).find((s) => s.hiz);
+    const ortVar = satirlar.some((s) => s.ortalama);
+    const bitirici = ortVar
+      ? sirala((s) => s.ortalama?.p400 ?? -1).find((s) => s.ortalama?.p400 != null)
+      : sirala((s) => s.son400?.puan ?? -1).find((s) => s.son400);
+    const hizli = ortVar
+      ? sirala((s) => s.ortalama?.pHiz ?? -1).find((s) => s.ortalama?.pHiz != null)
+      : sirala((s) => s.hiz?.puan ?? -1).find((s) => s.hiz);
     const yukselen = sirala((s) => s.egim).find((s) => s.egim > 2 && s !== lider);
     const bombalar = satirlar
-      .filter((s) => !s.hazirlik.veriYok && s.kagitRank > Math.ceil(n / 2) && s.galopRank <= (n >= 10 ? 3 : 2) && s.hazirlik.skor >= 60)
+      .filter((s) => (s.ortalama || !s.hazirlik.veriYok) && s.kagitRank > Math.ceil(n / 2) && s.galopRank <= (n >= 10 ? 3 : 2) && (s.ortalama || s.hazirlik.skor >= 60))
       .sort((a, b) => (b.kagitRank - b.galopRank) - (a.kagitRank - a.galopRank))
       .slice(0, 2);
-    const supheliler = kagitSira.slice(0, 2).filter((s) => !s.hazirlik.veriYok && (s.hazirlik.skor < 45 || s.galopRank > Math.ceil(n / 2) || (s.egim < -3 && s.galopRank > 2)));
+    const supheliler = kagitSira.slice(0, 2).filter((s) => s.ortalama ? s.galopRank > Math.ceil(n / 2) : !s.hazirlik.veriYok && (s.hazirlik.skor < 45 || s.galopRank > Math.ceil(n / 2) || (s.egim < -3 && s.galopRank > 2)));
 
     const ekle = (s, kod) => s && !s.roller.includes(kod) && s.roller.push(kod);
     ekle(lider, "lider");
@@ -355,20 +397,29 @@
     ekle(yukselen, "yukselen");
     bombalar.forEach((s) => ekle(s, "bomba"));
     supheliler.forEach((s) => ekle(s, "supheli"));
-    satirlar.forEach((s) => { if (s.olasilik >= 0.32 && s.hazirlik.skor >= 70) ekle(s, "banko"); if (s.hazirlik.veriYok) ekle(s, "veriyok"); });
-    const veriYokSay = satirlar.filter((s) => s.hazirlik.veriYok).length;
+    satirlar.forEach((s) => { if (s.olasilik >= 0.32 && s.hazirlik.skor >= 70) ekle(s, "banko"); if (s.hazirlik.veriYok && !s.ortalama) ekle(s, "veriyok"); });
+    const veriYokSay = satirlar.filter((s) => s.hazirlik.veriYok && !s.ortalama).length;
 
     // Yorum metni
     const ad = (s) => `${s.no} ${s.at}`;
     const gd = (x) => (x ? `${x.g.mesafe}m ${GM.derece(x.g.dereceler[x.g.mesafe])}` : "");
     const cumleler = [];
-    if (lider?.enIyiGalop) cumleler.push(`Galoplarda önde ${ad(lider)}: son 21 günün en iyi galobu ${gd(lider.enIyiGalop)} (puan ${lider.enIyiGalop.puan}), hazırlık ${lider.hazirlik.skor}/100.`);
-    if (hizli && hizli !== lider) cumleler.push(`Kısa galoplarda en hızlısı ${ad(hizli)} (${gd(hizli.hiz)}); startta hızlı çıkıp önde koşabilir.`);
-    else if (hizli) cumleler.push(`${ad(hizli)} kısa galoplarda da en hızlısı; önden kaçmayı deneyebilir.`);
-    if (bitirici) cumleler.push(`Son 400'de en güçlü bitiren ${ad(bitirici)} (${GM.derece(bitirici.son400.t)}); tempo yüksek geçerse arkadan gelebilir.`);
+    const od = (s, m) => (s.ortalama?.ort?.[m] != null ? GM.derece(s.ortalama.ort[m]) : "—");
+    const ortOzet = (s) => ["400", "600", "800", "1000"].filter((m) => s.ortalama?.ort?.[m] != null).map((m) => `${m}m ${od(s, m)}`).join(", ");
+    if (ortVar) {
+      if (lider) cumleler.push(`Ortalama galoplarda önde ${ad(lider)}: ${ortOzet(lider)} (galop puanı ${lider.galopPuani}).`);
+      if (hizli && hizli !== lider) cumleler.push(`600–800m ortalamalarında en hızlısı ${ad(hizli)} (600m ${od(hizli, "600")}, 800m ${od(hizli, "800")}); önden gidebilir.`);
+      else if (hizli) cumleler.push(`${ad(hizli)} 600–800m ortalamalarında da en hızlısı; önden kaçmayı deneyebilir.`);
+      if (bitirici) cumleler.push(`Son 400 ortalaması en iyi ${ad(bitirici)} (${od(bitirici, "400")}); tempo yüksek geçerse arkadan gelebilir.`);
+    } else {
+      if (lider?.enIyiGalop) cumleler.push(`Galoplarda önde ${ad(lider)}: son 21 günün en iyi galobu ${gd(lider.enIyiGalop)} (puan ${lider.enIyiGalop.puan}), hazırlık ${lider.hazirlik.skor}/100.`);
+      if (hizli && hizli !== lider) cumleler.push(`Kısa galoplarda en hızlısı ${ad(hizli)} (${gd(hizli.hiz)}); startta hızlı çıkıp önde koşabilir.`);
+      else if (hizli) cumleler.push(`${ad(hizli)} kısa galoplarda da en hızlısı; önden kaçmayı deneyebilir.`);
+      if (bitirici) cumleler.push(`Son 400'de en güçlü bitiren ${ad(bitirici)} (${GM.derece(bitirici.son400.t)}); tempo yüksek geçerse arkadan gelebilir.`);
+    }
     if (yukselen) cumleler.push(`${ad(yukselen)} galop formu yükselişte (her galopta ortalama +${yukselen.egim.toFixed(1)} puan).`);
-    bombalar.forEach((s) => cumleler.push(`💣 Bomba adayı ${ad(s)}: kâğıt üstünde ${s.kagitRank}. sırada (HP ${s.hp ?? "—"}, son 6: ${s.son6 || "—"}) ama galop + hazırlıkta ${s.galopRank}. sırada${s.enIyiGalop ? ` — ${gd(s.enIyiGalop)}` : ""}.`));
-    supheliler.forEach((s) => cumleler.push(`⚠️ Şüpheli favori ${ad(s)}: kâğıt üstünde güçlü ama ${s.hazirlik.skor < 45 ? `hazırlık zayıf (${s.hazirlik.skor}/100${s.hazirlik.gunFark != null ? `, son galop koşudan ${s.hazirlik.gunFark} gün önce` : ""})` : s.galopRank > Math.ceil(n / 2) ? `galoplarda ${s.galopRank}. sırada kalıyor` : "galop formu düşüşte"}.`));
+    bombalar.forEach((s) => cumleler.push(`💣 Bomba adayı ${ad(s)}: kâğıt üstünde ${s.kagitRank}. sırada (HP ${s.hp ?? "—"}, son 6: ${s.son6 || "—"}) ama galoplarda ${s.galopRank}. sırada${s.ortalama ? ` — ${ortOzet(s)}` : s.enIyiGalop ? ` — ${gd(s.enIyiGalop)}` : ""}.`));
+    supheliler.forEach((s) => cumleler.push(`⚠️ Şüpheli favori ${ad(s)}: kâğıt üstünde güçlü ama ${s.ortalama ? `ortalama galoplarda ${s.galopRank}. sırada kalıyor` : s.hazirlik.skor < 45 ? `hazırlık zayıf (${s.hazirlik.skor}/100${s.hazirlik.gunFark != null ? `, son galop koşudan ${s.hazirlik.gunFark} gün önce` : ""})` : s.galopRank > Math.ceil(n / 2) ? `galoplarda ${s.galopRank}. sırada kalıyor` : "galop formu düşüşte"}.`));
     if (veriYokSay === n) cumleler.unshift("Bu koşudaki atların galop verisi henüz toplanmadı; sıralama yalnızca handikap puanı ve son yarışlara göre.");
     else if (veriYokSay) cumleler.push(`${veriYokSay} atın galop kaydı bulunamadı; bu atlar handikap ve son yarışlarına göre değerlendirildi.`);
     if (!bombalar.length && veriYokSay < n) cumleler.push("Galoplara göre belirgin bir sürpriz adayı görünmüyor; sıralama kâğıt üstüyle uyumlu.");
