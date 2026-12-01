@@ -36,8 +36,38 @@
   };
 
   /** Veriyi (window.GALOP_VERI ya da önbellek) yükler, indeksler. */
+  // TJK at adlarına karışan takı açıklamalarını temizler: "AYAZ DEFNE KGKAPALI GÖZLÜK … İFADE EDER." -> "AYAZ DEFNE"
+  GM.temizAd = (ad) => {
+    let t = String(ad || "").trim()
+      .replace(/\s+T?\d[\d.]*,\d{2}\s*TL[\s\S]*$/u, "")   // satış fiyatı: "T1.500.000,00 TL …"
+      .replace(/\s+%[\s\S]*$/u, "");                       // "%" işareti ve sonrası
+    if (!/İFADE EDER/.test(t)) return t.replace(/(\s+(KG|K|DB|SK|SKG|SGKR|GKR|ÖG|BB|T|YP))+$/u, "").trim();
+    t = t.replace(/\s+(KG|K|DB|SK|SKG|SGKR|GKR|ÖG|BB|T|YP|KK|AA|BT|DS)?[A-ZÇĞİÖŞÜ]*(KAPALI|KULAKLIK|DİLİNİN|DILININ|RİNG|RING|BURUN|YANAK|ÖZEL|GÖZLÜK|TAKILACA|NAL|BANT|DİL|ÇENE)[\s\S]*$/u, "");
+    return t.replace(/(\s+(KG|K|DB|SK|SKG|SGKR|GKR|ÖG|BB|T|YP))+$/u, "").trim();
+  };
+  GM.atSlug = (ad) => String(ad || "").toLocaleUpperCase("tr-TR")
+    .replace(/[ÇĞİÖŞÜ]/g, (c) => ({ Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U" })[c])
+    .replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const temizJokey = (j) => String(j || "").replace(/\s*AP\s*Apranti.*$/i, "").replace(/\s+AP$/i, "").trim();
+
   V.yukle = function (veri) {
     V.veri = veri || window.GALOP_VERI || { atlar: [], galoplar: [], kosular: [] };
+    // Eski kayıtlardaki kirli at adlarını düzelt ve atId'yi yeniden üret
+    const idHarita = new Map();
+    for (const k of V.veri.kosular || []) for (const r of k.kosanlar || []) {
+      const temiz = GM.temizAd(r.at);
+      if (temiz !== r.at) { const yeniId = GM.atSlug(temiz); idHarita.set(r.atId, yeniId); r.at = temiz; r.atId = yeniId; }
+      r.jokey = temizJokey(r.jokey);
+    }
+    if (idHarita.size) {
+      const birlesik = new Map();
+      for (const a of V.veri.atlar || []) {
+        const id = idHarita.get(a.id) || a.id;
+        const x = { ...(birlesik.get(id) || {}), ...a, id, ad: GM.temizAd(a.ad) };
+        birlesik.set(id, x);
+      }
+      V.veri.atlar = [...birlesik.values()];
+    }
     V.atlar = new Map((V.veri.atlar || []).map((a) => [a.id, a]));
     V.galoplar = [];
     V.atGaloplari = new Map();
@@ -143,7 +173,7 @@
     const ekle = (puan, max, durum, baslik, acik) => { skor += puan; k.push({ puan, max, durum, baslik, acik }); };
 
     if (!tum.length) {
-      const sonuc = { skor: 0, kontroller: [{ puan: 0, max: 100, durum: "kotu", baslik: "Galop kaydı yok", acik: "Bu at için hiç galop verisi bulunamadı." }], ozet: "Veri yok", sonGalop: null };
+      const sonuc = { skor: 0, veriYok: true, kontroller: [{ puan: 0, max: 100, durum: "uyari", baslik: "Galop kaydı bulunamadı", acik: "Bu at için kaynakta galop verisi yok (yeni at, uzun ara veya veri henüz toplanmadı). Değerlendirme handikap puanı ve son yarışlara göre yapılır." }], ozet: "Galop verisi yok", sonGalop: null };
       V._hazirlikOnbellek.set(anahtar, sonuc);
       return sonuc;
     }
@@ -231,12 +261,15 @@
       const hp = k.hp != null && hpMax > hpMin ? (100 * (k.hp - hpMin)) / (hpMax - hpMin) : 50;
       const form = sonAltiForm(k.son6) ?? 45;
       const A = V.AGIRLIK;
-      const guc = A.hazirlik * h.skor + A.galop * galop + A.hp * hp + A.form * form;
+      // Galop verisi olmayan atlar cezalandırılmaz: hazırlık ve galop yerine nötr değer kullanılır
+      const hz = h.veriYok ? 45 : h.skor;
+      const gp = h.veriYok ? 40 : galop;
+      const guc = A.hazirlik * hz + A.galop * gp + A.hp * hp + A.form * form;
       const enIyi = V.enIyiDereceler(k.atId);
       return { ...k, hazirlik: h, galopPuani: galop, hpN: Math.round(hp), formN: form, guc: Math.round(guc * 10) / 10, enIyi };
     });
     // softmax -> kazanma olasılığı (model)
-    const T = 13; // sıcaklık: büyüdükçe olasılıklar dengelenir
+    const T = 17; // sıcaklık: büyüdükçe olasılıklar dengelenir (gerçek veride favori ~%25-45)
     const mx = Math.max(...satirlar.map((s) => s.guc));
     const us = satirlar.map((s) => Math.exp((s.guc - mx) / T));
     const top = us.reduce((a, b) => a + b, 0);
@@ -295,7 +328,7 @@
       s.egim = sonAlti.length >= 3 ? V.egim(sonAlti) : 0;
       s.galop21 = l.length;
       s.kagit = 0.5 * s.hpN + 0.5 * s.formN;                 // kâğıt üstü güç (handikap + son yarışlar)
-      s.galopGuc = 0.6 * (enIyi?.puan ?? 25) + 0.4 * s.hazirlik.skor; // galop + hazırlık gücü
+      s.galopGuc = s.hazirlik.veriYok ? 30 : 0.6 * (enIyi?.puan ?? 25) + 0.4 * s.hazirlik.skor; // galop + hazırlık gücü
       s.roller = [];
     }
     const sirala = (f) => satirlar.slice().sort((a, b) => f(b) - f(a));
@@ -310,10 +343,10 @@
     const hizli = sirala((s) => s.hiz?.puan ?? -1).find((s) => s.hiz);
     const yukselen = sirala((s) => s.egim).find((s) => s.egim > 2 && s !== lider);
     const bombalar = satirlar
-      .filter((s) => s.kagitRank > Math.ceil(n / 2) && s.galopRank <= (n >= 10 ? 3 : 2) && s.hazirlik.skor >= 60)
+      .filter((s) => !s.hazirlik.veriYok && s.kagitRank > Math.ceil(n / 2) && s.galopRank <= (n >= 10 ? 3 : 2) && s.hazirlik.skor >= 60)
       .sort((a, b) => (b.kagitRank - b.galopRank) - (a.kagitRank - a.galopRank))
       .slice(0, 2);
-    const supheliler = kagitSira.slice(0, 2).filter((s) => s.hazirlik.skor < 45 || s.galopRank > Math.ceil(n / 2) || (s.egim < -3 && s.galopRank > 2));
+    const supheliler = kagitSira.slice(0, 2).filter((s) => !s.hazirlik.veriYok && (s.hazirlik.skor < 45 || s.galopRank > Math.ceil(n / 2) || (s.egim < -3 && s.galopRank > 2)));
 
     const ekle = (s, kod) => s && !s.roller.includes(kod) && s.roller.push(kod);
     ekle(lider, "lider");
@@ -322,7 +355,8 @@
     ekle(yukselen, "yukselen");
     bombalar.forEach((s) => ekle(s, "bomba"));
     supheliler.forEach((s) => ekle(s, "supheli"));
-    satirlar.forEach((s) => { if (s.olasilik >= 0.32 && s.hazirlik.skor >= 70) ekle(s, "banko"); });
+    satirlar.forEach((s) => { if (s.olasilik >= 0.32 && s.hazirlik.skor >= 70) ekle(s, "banko"); if (s.hazirlik.veriYok) ekle(s, "veriyok"); });
+    const veriYokSay = satirlar.filter((s) => s.hazirlik.veriYok).length;
 
     // Yorum metni
     const ad = (s) => `${s.no} ${s.at}`;
@@ -335,7 +369,9 @@
     if (yukselen) cumleler.push(`${ad(yukselen)} galop formu yükselişte (her galopta ortalama +${yukselen.egim.toFixed(1)} puan).`);
     bombalar.forEach((s) => cumleler.push(`💣 Bomba adayı ${ad(s)}: kâğıt üstünde ${s.kagitRank}. sırada (HP ${s.hp ?? "—"}, son 6: ${s.son6 || "—"}) ama galop + hazırlıkta ${s.galopRank}. sırada${s.enIyiGalop ? ` — ${gd(s.enIyiGalop)}` : ""}.`));
     supheliler.forEach((s) => cumleler.push(`⚠️ Şüpheli favori ${ad(s)}: kâğıt üstünde güçlü ama ${s.hazirlik.skor < 45 ? `hazırlık zayıf (${s.hazirlik.skor}/100${s.hazirlik.gunFark != null ? `, son galop koşudan ${s.hazirlik.gunFark} gün önce` : ""})` : s.galopRank > Math.ceil(n / 2) ? `galoplarda ${s.galopRank}. sırada kalıyor` : "galop formu düşüşte"}.`));
-    if (!bombalar.length) cumleler.push("Galoplara göre belirgin bir sürpriz adayı görünmüyor; sıralama kâğıt üstüyle uyumlu.");
+    if (veriYokSay === n) cumleler.unshift("Bu koşudaki atların galop verisi henüz toplanmadı; sıralama yalnızca handikap puanı ve son yarışlara göre.");
+    else if (veriYokSay) cumleler.push(`${veriYokSay} atın galop kaydı bulunamadı; bu atlar handikap ve son yarışlarına göre değerlendirildi.`);
+    if (!bombalar.length && veriYokSay < n) cumleler.push("Galoplara göre belirgin bir sürpriz adayı görünmüyor; sıralama kâğıt üstüyle uyumlu.");
     return { kosu, satirlar, lider, hizli, bitirici, yukselen, bombalar, supheliler, yorum: cumleler };
   };
 
@@ -346,6 +382,7 @@
     bitirici: { ad: "Arkadan gelir", ikon: "🏁", sinif: "sari", acik: "Son 400 derecesi en güçlü; sonda açılır" },
     yukselen: { ad: "Yükselen form", ikon: "📈", sinif: "yesil", acik: "Son galoplarında puanı düzenli artıyor" },
     bomba: { ad: "Bomba / sürpriz", ikon: "💣", sinif: "kirmizi", acik: "Kâğıt üstünde zayıf, galoplarda güçlü" },
+    veriyok: { ad: "Galop verisi yok", ikon: "📭", sinif: "", acik: "Kaynakta bu atın galop kaydı bulunamadı" },
     supheli: { ad: "Şüpheli favori", ikon: "⚠️", sinif: "kirmizi", acik: "Kâğıt üstünde güçlü ama hazırlık / galop zayıf" },
   };
   GM.rolRozet = (kod) => {

@@ -1,6 +1,6 @@
 // Yarış programı (koşu listesi) ayrıştırıcı — TJK "Günlük Yarış Programı" sayfası için,
 // başlıklara göre çalıştığından benzer yapıdaki diğer sitelerde de kullanılabilir.
-import { tablolariAyristir, temizMetin, sutunBul } from "./html-tablo.mjs";
+import { tablolariAyristir, temizMetin, sutunBul, anaMetin } from "./html-tablo.mjs";
 
 const trUpper = (s) => String(s || "").toLocaleUpperCase("tr-TR").trim();
 
@@ -34,6 +34,7 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
       son6: sutunBul(b, /son ?6/i),
       st: sutunBul(b, /^st$/i, /start/i),
       yas: sutunBul(b, /^yaş|^yas/i),
+      idm: sutunBul(b, /^idm/i),
     };
     if (!c.at) continue;
     gorulen.add(no);
@@ -53,7 +54,11 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
     };
     t.satirlar.forEach((r, idx) => {
       // At adının yanındaki ekleri (KG, DB, SK gibi takılar) temizle
-      const ad = trUpper(r[c.at]).replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+(KG|DB|SK|K|GKR|ÖG|BB|T|YP)+$/g, "").trim();
+      const ham = t.hamlar?.[idx] || [];
+      const hucre = (kolon) => ham[b.indexOf(kolon)];
+      let ad = trUpper(anaMetin(hucre(c.at)) || r[c.at]).replace(/\s*\(.*?\)\s*/g, " ").trim();
+      // Takı kısaltmaları ve açıklamaları (KG, DB, SK... "…İFADE EDER.") kaldır
+      ad = temizAtAdi(ad);
       if (!ad) return;
       const hrefler = (t.linkler[idx] || []).filter(Boolean);
       kosu.kosanlar.push({
@@ -62,7 +67,8 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
         no: parseInt(r[c.no], 10) || idx + 1,
         atId: atIdUret(ad),
         at: ad,
-        jokey: r[c.jokey] || null,
+        jokey: (anaMetin(hucre(c.jokey)) || r[c.jokey] || "").replace(/\s*AP\s*Apranti.*$/i, "").replace(/\s+AP$/i, "").trim() || null,
+        _idmHam: c.idm ? String(hucre(c.idm) || "").slice(0, 400) : null,
         kilo: parseFloat(String(r[c.kilo] || "").replace(",", ".")) || null,
         hp: parseInt(r[c.hp], 10) || null,
         son6: (r[c.son6] || "").replace(/\s/g, ""),
@@ -80,4 +86,13 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
     delete k._altiliBaslangic;
   });
   return kosular;
+}
+
+/** "AYAZ DEFNE KGKAPALI GÖZLÜK … İFADE EDER." / "BORGA T1.010.000,00 TL KG…" -> "AYAZ DEFNE" / "BORGA" */
+export function temizAtAdi(ad) {
+  let t = String(ad || "").trim()
+    .replace(/\s+T?\d[\d.]*,\d{2}\s*TL[\s\S]*$/u, "")
+    .replace(/\s+%[\s\S]*$/u, "");
+  t = t.replace(/\s+(KG|K|DB|SK|SKG|SGKR|GKR|ÖG|BB|T|YP|KK)?[A-ZÇĞİÖŞÜ]*(KAPALI|KULAKLIK|DİLİNİN|DILININ|RİNG|RING|BURUN|YANAK|ÖZEL|GÖZLÜK|TAKILACA|BANT)[\s\S]*$/u, "");
+  return t.replace(/(\s+(KG|K|DB|SK|SKG|SGKR|GKR|ÖG|BB|T|YP))+$/u, "").trim();
 }

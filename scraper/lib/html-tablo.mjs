@@ -28,6 +28,7 @@ export function tablolariAyristir(html) {
     let basliklar = null;
     const satirlar = [];
     const linkler = [];
+    const hamlar = [];
     for (const tr of satirlarHam) {
       const hucreler = [...tr.matchAll(/<(t[hd])([^>]*)>([\s\S]*?)<\/t[hd]>/gi)];
       if (!hucreler.length) continue;
@@ -42,8 +43,9 @@ export function tablolariAyristir(html) {
       basliklar.forEach((b, i) => (obj[b] = metinler[i] ?? ""));
       satirlar.push(obj);
       linkler.push(hucreler.map((h) => (h[3].match(/href="([^"]+)"/i) || [])[1] || null));
+      hamlar.push(hucreler.map((h) => h[3]));
     }
-    if (basliklar && satirlar.length) sonuc.push({ basliklar, satirlar, linkler });
+    if (basliklar && satirlar.length) sonuc.push({ basliklar, satirlar, linkler, hamlar });
   }
   return sonuc;
 }
@@ -109,3 +111,16 @@ export async function getir(url, { gecikmeMs = 1500, deneme = 3 } = {}) {
 }
 
 export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Hücrenin asıl metni: varsa ilk <a> bağlantısının metni (TJK at/jokey adları), yoksa açıklama ekleri temizlenmiş metin. */
+export function anaMetin(ham) {
+  if (!ham) return "";
+  const a = String(ham).match(/<a\b[^>]*>([\s\S]*?)<\/a>/i);
+  if (a) {
+    const t = temizMetin(a[1]);
+    if (t) return t;
+  }
+  // title/tooltip içeren span, sup, small etiketlerini at
+  const sade = String(ham).replace(/<(span|sup|small|i|em)\b[^>]*>[\s\S]*?<\/\1>/gi, " ");
+  return temizMetin(sade).replace(/\s+[A-ZÇĞİÖŞÜ]{1,5}[A-ZÇĞİÖŞÜ .]*?İFADE EDER\.?/g, "").trim();
+}
