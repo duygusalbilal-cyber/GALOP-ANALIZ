@@ -200,6 +200,38 @@ function ornekKaydet(ad, html) {
   try { fs.mkdirSync(DEBUG_DIR, { recursive: true }); fs.writeFileSync(path.join(DEBUG_DIR, ad), String(html).slice(0, 60000)); } catch {}
 }
 
+const PROGRAM_GUNLERI = [];
+const TJK_IDMAN_BASLIKLARI = ["At Adı", "Irk", "Cins.", "Yaş", "1400m", "1200m", "1000m", "800m", "600m", "400m", "200m", "Durum", "İ. Tarihi", "İ. Hip.", "P.Dur", "Pist", "İ. Türü", "İ. Jokeyi", "Detay"];
+
+/** TJK İdman İstatistikleri veri uç noktası (sayfalı). params: { QueryParameter_tarih | QueryParameter_IDMANTARIH | QueryParameter_SehirId ... } */
+async function tjkIdmanSorgu(params, etiket) {
+  const sonuc = [];
+  const gorulen = new Set();
+  for (let sayfa = 1; sayfa <= 40; sayfa++) {
+    const q = new URLSearchParams({ ...params, ...(sayfa > 1 ? { PageNumber: String(sayfa) } : {}) });
+    const url = `https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?${q}`;
+    let html;
+    try { html = await getir(url, { gecikmeMs: 1200 }); }
+    catch (e) { raporla(`İdman sorgusu ${etiket} s${sayfa}`, url, null, e.message); break; }
+    let tablolar = tablolariAyristir(html);
+    if (!tablolar.length && /<tr/i.test(html)) {
+      // Veri uç noktası yalnızca satır döndürürse bilinen başlıkları ekle
+      tablolar = tablolariAyristir(`<table><tr>${TJK_IDMAN_BASLIKLARI.map((b) => `<th>${b}</th>`).join("")}</tr>${html}</table>`);
+    }
+    if (sayfa === 1) raporla(`İdman sorgusu ${etiket}`, url, html);
+    let yeniAdet = 0;
+    for (const t of tablolar) {
+      for (const g of tablodanGaloplar(t, { ad: "TJK İdman İstatistikleri", ulke: "TR", tabanUrl: "https://www.tjk.org/TR/YarisSever/Info/" })) {
+        if (gorulen.has(g.id)) continue;
+        gorulen.add(g.id); sonuc.push(g); yeniAdet++;
+      }
+    }
+    if (!yeniAdet) break; // sayfalama bitti veya desteklenmiyor
+  }
+  console.log(`  ${etiket}: ${sonuc.length} galop`);
+  return sonuc;
+}
+
 const TR_SEHIRLER = ["Adana", "Ankara", "Antalya", "Bursa", "Diyarbakır", "Elazığ", "İstanbul", "İzmir", "Kocaeli", "Şanlıurfa"];
 
 async function programlariTopla() {
@@ -220,11 +252,15 @@ async function programlariTopla() {
       raporla(`Gün sayfası ${iso}`, gunUrl, html);
       if (i === 0) ornekKaydet("gun-sayfasi.html", html);
       const bulunan = new Map();
-      for (const m of html.matchAll(/SehirId=(\d+)[^"']*?SehirAdi=([^"'&]+)/g)) {
-        const ad = decodeURIComponent(m[2].replace(/\+/g, " ")).trim();
-        if (TR_SEHIRLER.includes(ad)) bulunan.set(ad, m[1]);
+      for (const m of html.matchAll(/href="([^"]*Info\/Sehir\/GunlukYarisProgrami\?[^"]*)"/g)) {
+        const href = m[1].replace(/&amp;/g, "&");
+        const id = (href.match(/SehirId=(\d+)/) || [])[1];
+        const adHam = (href.match(/SehirAdi=([^&]+)/) || [])[1];
+        if (!id || !adHam) continue;
+        const ad = decodeURIComponent(adHam.replace(/\+/g, " ")).trim();
+        if (TR_SEHIRLER.includes(ad) && !bulunan.has(ad)) bulunan.set(ad, { id, href });
       }
-      sehirler = [...bulunan].map(([ad, id]) => ({ ad, id }));
+      sehirler = [...bulunan].map(([ad, x]) => ({ ad, id: x.id, href: x.href }));
       console.log(`  ${iso}: ${sehirler.map((s) => s.ad).join(", ") || "şehir bulunamadı"}`);
     } catch (e) {
       raporla(`Gün sayfası ${iso}`, gunUrl, null, e.message);
@@ -233,14 +269,18 @@ async function programlariTopla() {
     if (!sehirler.length) sehirler = P.sehirler; // yedek: yapılandırmadaki liste
     // 2) Her şehrin programı
     for (const sehir of sehirler) {
-      const url = `${P.tabanUrl}?SehirId=${sehir.id}&QueryParameter_Tarih=${encodeURIComponent(tarihStr)}&SehirAdi=${encodeURIComponent(sehir.ad)}`;
+      const url = sehir.href
+        ? "https://www.tjk.org" + sehir.href
+        : `https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=${sehir.id}&QueryParameter_Tarih=${encodeURIComponent(tarihStr)}&SehirAdi=${encodeURIComponent(sehir.ad)}&Era=${i === 0 ? "today" : "tomorrow"}`;
       try {
         const html = await getir(url, { gecikmeMs: CONFIG.istekArasiBeklemeMs });
         const k = programAyristir(html, { tarih: iso, hipodrom: sehir.ad, atIdUret: slug });
         raporla(`Program ${sehir.ad} ${iso}`, url, html, `${k.length} koşu ayrıştırıldı`);
         if (!k.length) ornekKaydet(`program-${slug(sehir.ad)}.html`, html);
         if (k.length) console.log(`  ✓ ${sehir.ad} ${iso}: ${k.length} koşu, ${k.reduce((t, x) => t + x.kosanlar.length, 0)} at`);
+        k.forEach((x) => (x._sehirId = sehir.id));
         sonuc.push(...k);
+        PROGRAM_GUNLERI.push({ tarih: iso, tarihStr, ad: sehir.ad, id: sehir.id });
       } catch (e) {
         raporla(`Program ${sehir.ad} ${iso}`, url, null, e.message);
         console.warn(`  ✗ ${sehir.ad} ${iso}: ${e.message}`);
@@ -348,9 +388,21 @@ async function main() {
     for (const t of tablolariAyristir(html)) yeni.push(...tablodanGaloplar(t, k));
     console.log(`Dosyadan ${yeni.length} galop okundu.`);
   } else {
-    for (const k of CONFIG.kaynaklar.filter((k) => k.aktif)) {
+    for (const k of CONFIG.kaynaklar.filter((k) => k.aktif && k.tip !== "tjk-idman")) {
       console.log(`→ ${k.ad}`);
       yeni.push(...(await kaynaktanTopla(k)));
+    }
+    // TJK: son N günün tüm galopları (idman tarihine göre)
+    const tjk = CONFIG.kaynaklar.find((k) => k.tip === "tjk-idman" && k.aktif);
+    if (tjk) {
+      console.log(`→ ${tjk.ad}`);
+      const ilkCalisma = !fs.existsSync(VERI_JSON) || JSON.parse(fs.readFileSync(VERI_JSON, "utf8")).kaynak === "ornek";
+      const gun = ilkCalisma ? tjk.ilkCalismaGunSayisi || 21 : tjk.gunSayisi || 3;
+      for (let i = 0; i < gun; i++) {
+        const d = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+        const [y, a, g] = d.split("-");
+        yeni.push(...(await tjkIdmanSorgu({ QueryParameter_IDMANTARIH: `${g}/${a}/${y}` }, `idman tarihi ${d}`)));
+      }
     }
   }
 
@@ -363,11 +415,14 @@ async function main() {
     console.log("→ Yarış programları");
     yeniProgram = await programlariTopla();
     if (yeniProgram.length) {
-      console.log("→ Koşacak atların galopları");
-      yeni.push(...(await kosanlarinGaloplari(yeniProgram)));
+      console.log("→ Koşacak atların galopları (koşu tarihine göre)");
+      for (const pg of PROGRAM_GUNLERI) {
+        yeni.push(...(await tjkIdmanSorgu({ QueryParameter_tarih: pg.tarihStr, QueryParameter_SehirId: pg.id }, `${pg.ad} ${pg.tarih} koşacakları`)));
+      }
+      if (CONFIG.programlar?.atSayfalariniGez) yeni.push(...(await kosanlarinGaloplari(yeniProgram)));
     }
   }
-  for (const k of yeniProgram) for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; }
+  for (const k of yeniProgram) { delete k._sehirId; for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; } }
   if (!KURU && dosyaIdx < 0) {
     try {
       fs.mkdirSync(DEBUG_DIR, { recursive: true });
