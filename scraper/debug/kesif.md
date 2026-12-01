@@ -1,8 +1,8 @@
-# Keşif 2026-12-01T21:44:08.189Z
+# Keşif 2026-12-01T21:46:19.642Z
 
 ## hipodromx-galop-bugun
 - https://www.hipodromx.com/galop.aspx
-- HTTP 200, 180614 karakter, 1846 ms, 0 tablo
+- HTTP 200, 180615 karakter, 3010 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda ‖ Aradığınız Kriterlere Uygun Galop Bulunamadı!
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -23,7 +23,7 @@
 
 ## hipodromx-galop-tarih
 - https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
-- HTTP 200, 276104 karakter, 551 ms, 0 tablo
+- HTTP 200, 276103 karakter, 892 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -44,7 +44,7 @@
 
 ## hipodromx-galop-tarih-p1
 - https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=1&Tur=0
-- HTTP 200, 215564 karakter, 397 ms, 0 tablo
+- HTTP 200, 215564 karakter, 428 ms, 0 tablo
 - Galop/İdman geçen metinler: hipodromx | Galop ‖ Taylar İdmanda
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -65,7 +65,7 @@
 
 ## hipodromx-program
 - https://www.hipodromx.com/program.aspx
-- HTTP 200, 236088 karakter, 244 ms, 0 tablo
+- HTTP 200, 236090 karakter, 431 ms, 0 tablo
 - Galop/İdman geçen metinler: Taylar İdmanda ‖ Galop
 - Linkler:
   - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
@@ -86,7 +86,7 @@
 
 ## pegadrom-galoplar
 - https://www.pegadrom.com/galoplar
-- HTTP 200, 301173 karakter, 1079 ms, 0 tablo
+- HTTP 200, 301173 karakter, 1501 ms, 0 tablo
 - Galop/İdman geçen metinler: At Yarışı Galopları | Güncel İdman Dereceleri | Pegadrom ‖ Galoplar ‖ Güncel At Yarışı Galopları ve İdman Dereceleri ‖ Galop Skor Tablosu ‖ Galop verisinden çalışma notu al ‖ İstanbul / Kum / Galop / NORMAL / Rahat ‖ Ankara / Kum / Galop / NORMAL / Rahat ‖ Bursa / Kum / Galop / NORMAL / Rahat ‖ Bursa / Kum / Galop / ISLAK / Rahat ‖ İstanbul / Kum / Galop / İç ‖ Galop ‖ ISTANBUL / Galop ‖ İstanbul / Kum / Galop / NEMLİ / Rahat ‖ Pegadrom Galop Skor Tablosu Nasıl Okunur? ‖ Son Galoplar ve Son İş Neden Önemlidir?
 - Linkler:
   - https://www.pegadrom.com/galoplar
@@ -107,4 +107,4 @@
 
 ## idmanmerkezi
 - https://idmanmerkezi.com/tr/hipodromx
-- HATA: fetch failed (27 ms)
+- HATA: fetch failed (45 ms)
