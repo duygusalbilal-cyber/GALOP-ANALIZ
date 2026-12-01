@@ -56,6 +56,26 @@
   },
   "kaynaklar": [
     {
+      "ad": "hipodromx.com Günlük Galoplar (Türkiye)",
+      "tip": "hipodromx",
+      "ulke": "TR",
+      "aktif": true,
+      "gunSayisi": 3,
+      "ilkCalismaGunSayisi": 21,
+      "sehirler": {
+        "Adana": "1",
+        "Ankara": "6",
+        "Bursa": "16",
+        "Diyarbakır": "21",
+        "Elazığ": "23",
+        "İstanbul": "34",
+        "İzmir": "35",
+        "Şanlıurfa": "63",
+        "Kocaeli": "41"
+      },
+      "_not": "Her gün ve her şehir için galop sayfası (galop.aspx?Tarih=GG.AA.YYYY&ComboId=ŞEHİR&Tur=0). Şehir kimlikleri sayfadan otomatik bulunur; bu liste yedektir. Sayfa başına 20 at gösterildiği için Tur=1 ve Tur=2 de sorgulanır."
+    },
+    {
       "ad": "TJK İdman İstatistikleri (Türkiye)",
       "ulke": "TR",
       "aktif": true,

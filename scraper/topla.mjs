@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { tablolariAyristir, dereceSaniye, tarihISO, sutunBul, getir, bekle } from "./lib/html-tablo.mjs";
 import { programAyristir } from "./lib/program.mjs";
+import { hipodromxAyristir } from "./lib/hipodromx.mjs";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERI_JSON = path.join(KOK, "data", "veri.json");
@@ -242,6 +243,44 @@ async function paralel(liste, adet, fn) {
   }));
 }
 
+/** hipodromx.com: her şehir (ComboId) ve gün için galoplar. Sayfa başına en çok 20 at gösterildiği için Tur 0/1/2 ayrı sorgulanır. */
+async function hipodromxTopla(kaynak, mevcutGaloplar) {
+  const sonuc = [];
+  const ilk = !mevcutGaloplar.some((g) => g.kaynak === "hipodromx.com");
+  const gun = ilk ? kaynak.ilkCalismaGunSayisi || 21 : kaynak.gunSayisi || 3;
+  let sehirler = Object.entries(kaynak.sehirler || {});
+  try {
+    const d0 = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10).split("-").reverse().join(".");
+    const html = await getir(`https://www.hipodromx.com/galop.aspx?Tarih=${d0}&Page=0&Tur=0`, { gecikmeMs: 800, zamanAsimiMs: 30000 });
+    const bulunan = new Map();
+    for (const m of html.matchAll(/ComboId=(\d+)&amp;Tur=0"[^>]*>\s*<span[^>]*>([^<]+)</g)) bulunan.set(m[2].trim(), m[1]);
+    if (bulunan.size) sehirler = [...bulunan];
+  } catch (e) { raporla("hipodromx şehir listesi", "https://www.hipodromx.com/galop.aspx", null, e.message); }
+  let istek = 0, hata = 0;
+  for (let i = 0; i < gun && Date.now() < BITIS; i++) {
+    const iso = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+    const tarih = iso.split("-").reverse().join(".");
+    for (const [ad, id] of sehirler) {
+      const gorulen = new Set();
+      for (const tur of [0, 1, 2]) {
+        const url = `https://www.hipodromx.com/galop.aspx?Tarih=${tarih}&ComboId=${id}&Tur=${tur}`;
+        try {
+          const html = await getir(url, { gecikmeMs: 800, zamanAsimiMs: 30000, deneme: 2 });
+          istek++;
+          const g = hipodromxAyristir(html, iso, slug).filter((x) => !gorulen.has(x.id));
+          g.forEach((x) => gorulen.add(x.id));
+          sonuc.push(...g);
+          if (istek === 1) raporla(`hipodromx örnek (${ad} ${iso})`, url, html, `${g.length} galop`);
+          if (tur === 0 && g.length < 18) break; // tek sayfaya sığdı, diğer türlere gerek yok
+        } catch (e) { hata++; if (hata <= 3) raporla(`hipodromx hata (${ad} ${iso})`, url, null, e.message); }
+      }
+    }
+  }
+  rapor.push(`hipodromx: ${gun} gün, ${sehirler.length} şehir, ${istek} istek, ${hata} hata, ${sonuc.length} galop\n`);
+  console.log(`  hipodromx: ${sonuc.length} galop (${istek} istek, ${hata} hata)`);
+  return sonuc;
+}
+
 const TR_SEHIRLER = ["Adana", "Ankara", "Antalya", "Bursa", "Diyarbakır", "Elazığ", "İstanbul", "İzmir", "Kocaeli", "Şanlıurfa"];
 
 async function programlariTopla() {
@@ -400,7 +439,12 @@ async function main() {
     for (const t of tablolariAyristir(html)) yeni.push(...tablodanGaloplar(t, k));
     console.log(`Dosyadan ${yeni.length} galop okundu.`);
   } else {
-    for (const k of CONFIG.kaynaklar.filter((k) => k.aktif && k.tip !== "tjk-idman")) {
+    const hx = CONFIG.kaynaklar.find((k) => k.tip === "hipodromx" && k.aktif);
+    if (hx) {
+      console.log(`→ ${hx.ad}`);
+      yeni.push(...(await hipodromxTopla(hx, mevcutVeri().galoplar)));
+    }
+    for (const k of CONFIG.kaynaklar.filter((k) => k.aktif && k.tip !== "tjk-idman" && k.tip !== "hipodromx")) {
       console.log(`→ ${k.ad}`);
       yeni.push(...(await kaynaktanTopla(k)));
     }
