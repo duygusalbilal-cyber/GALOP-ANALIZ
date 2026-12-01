@@ -1,8 +1,8 @@
 # Son çalışma raporu
 
-2026-12-01T17:08:29.190Z
+2026-12-01T18:05:15.748Z
 
-Galop: 513 · Koşu: 33
+Galop: 184 · Koşu: 33
 
 ### Gün sayfası 2026-12-01
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=01%2F12%2F2026
@@ -24,7 +24,7 @@ Galop: 513 · Koşu: 33
 
 ### Program Antalya 2026-12-01
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Antalya&Era=today
-- Boyut: 687283 karakter, 7 tablo
+- Boyut: 689950 karakter, 7 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (12 satır)
@@ -214,8 +214,8 @@ Galop: 513 · Koşu: 33
 
 ### İdman sorgusu İstanbul 2026-12-02 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=3
-- Boyut: 96084 karakter, 1 tablo
-- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (47 satır)
+- Boyut: 100064 karakter, 1 tablo
+- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (49 satır)
 - Örnek linkler:
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867631
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867633
@@ -250,17 +250,31 @@ Galop: 513 · Koşu: 33
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867486
 
 
-### İdman sorgusu at: KALEM KIRAN s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KALEM+KIRAN
+### At galop geçmişi hatası: KALEM KIRAN
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=107624
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KALEM+KIRAN alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=107624 alınamadı: HTTP 502
 
-### İdman sorgusu at: AYAZ DEFNE s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=AYAZ+DEFNE
+### At galop geçmişi hatası: KIR PAPATYASI
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=104506
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=AYAZ+DEFNE alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=104506 alınamadı: HTTP 504
 
-### İdman sorgusu at: KIR PAPATYASI s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KIR+PAPATYASI
+### At galop geçmişi hatası: AYAZ DEFNE
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=106648
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KIR+PAPATYASI alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=106648 alınamadı: HTTP 504
+
+### At galop geçmişi örneği: MOONFLARE
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_AtId=113503
+- Boyut: 14535 karakter, 1 tablo
+- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (6 satır)
+- Örnek linkler:
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=862706
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=855954
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=854648
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=852870
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=849357
+
+
+At galop geçmişi: 1 başarılı, 122 hatalı, 398 at
