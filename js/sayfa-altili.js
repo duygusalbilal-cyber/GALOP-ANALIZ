@@ -47,6 +47,8 @@
   }
 
   GM.sayfalar.altili = function (el) {
+    const kayitli = GM.depo.al("altiliAyar", {}).gun;
+    if (kayitli && kayitli !== S.gun) { S.gun = kayitli; S.sabit = {}; }
     const G = gunler();
     if (!G.length) {
       el.innerHTML = `<h1 class="sayfa">Altılı Oluşturucu</h1><div class="bos">Yarış programı verisi yok.<br>Veri toplayıcı program sayfalarını da çektiğinde burada görünecek.</div>`;
@@ -105,7 +107,7 @@
         <h2>${i + 1}. Ayak — ${a.kosu.no}. Koşu <small style="font-weight:400;color:var(--soluk)">${GM.esc(a.kosu.saat || "")}</small></h2>
         <p class="alt-baslik">${a.kosu.mesafe}m ${GM.esc(a.kosu.pist)} · ${GM.irkRozet(a.kosu.irk)} · ${GM.esc(a.kosu.cins || "")} ${a.kosu.yasGrubu ? "· " + GM.esc(a.kosu.yasGrubu) + " yaş" : ""} · ${a.satirlar.length} at</p>
         ${kosuTablosu(a.kosu, a.satirlar, kupon.secim[i], i)}
-        <p class="alt-baslik" style="margin-top:6px">💡 ${nedenMetni(a.satirlar[0])}</p>
+        <p class="alt-baslik" style="margin-top:6px">💡 ${nedenMetni(a.satirlar[0])} <a href="#/analiz" data-analiz="${a.kosu.no}">🔎 Detaylı galop analizi →</a></p>
       `).join("")}
 
       ${digerKosular.length ? `<details class="acilir" style="margin-top:16px"><summary>Diğer koşular (${digerKosular.length})</summary><div>
@@ -118,6 +120,7 @@
         birçok etkene bağlıdır. Bahis 18 yaş altına yasaktır; lütfen bütçenizi aşmayın.
       </div>`;
 
+    el.querySelectorAll("[data-analiz]").forEach((a) => (a.onclick = () => { const x = GM.depo.al("analizAyar", {}); x.gun = S.gun; GM.depo.yaz("analizAyar", x); }));
     const kaydet = () => GM.depo.yaz("altiliAyar", { gun: S.gun, butce: S.butce, birim: S.birim, strateji: S.strateji });
     const yenile = () => { kaydet(); GM.sayfalar.altili(el); };
     el.querySelectorAll("#gunCip .cip").forEach((b) => (b.onclick = () => { S.gun = b.dataset.g; S.sabit = {}; yenile(); }));

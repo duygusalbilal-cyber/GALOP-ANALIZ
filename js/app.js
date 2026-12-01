@@ -6,6 +6,7 @@
   const ROTALAR = {
     galoplar: { sayfa: "galoplar", nav: "galoplar" },
     altili: { sayfa: "altili", nav: "altili" },
+    analiz: { sayfa: "analiz", nav: "analiz" },
     idman: { sayfa: "idman", nav: "idman" },
     atlar: { sayfa: "atlar", nav: "atlar" },
     at: { sayfa: "at", nav: "atlar" },

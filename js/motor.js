@@ -250,6 +250,109 @@
    * Bütçeye göre kupon: her ayakta en güçlü atla başlar; kombinasyon maliyetini
    * en az artırıp kapsama olasılığını en çok artıran atı ekleyerek ilerler.
    */
+  /** Program günleri: [{tarih, hipodrom, ulke, kosular:[...]}] */
+  V.programGunleri = function () {
+    const m = new Map();
+    for (const k of V.kosular) {
+      const a = `${k.tarih}|${k.hipodrom}`;
+      if (!m.has(a)) m.set(a, { tarih: k.tarih, hipodrom: k.hipodrom, ulke: k.ulke, kosular: [] });
+      m.get(a).kosular.push(k);
+    }
+    for (const g of m.values()) g.kosular.sort((a, b) => a.no - b.no);
+    return [...m.values()].sort((a, b) => a.tarih.localeCompare(b.tarih) || a.hipodrom.localeCompare(b.hipodrom, "tr"));
+  };
+
+  // ------------------------------------------------------------------
+  // Detaylı koşu analizi: galop lideri, erken hız, bitiriş (arkadan gelen),
+  // yükselen form, bomba / sürpriz adayları, şüpheli favoriler
+  // ------------------------------------------------------------------
+  V.kosuDetay = function (kosu) {
+    const satirlar = V.kosuAnalizi(kosu);
+    const ref = kosu.tarih < V.refTarih() ? kosu.tarih : V.refTarih();
+    const sinir = GM.gunEkle(kosu.tarih, -21);
+    for (const s of satirlar) {
+      const l = V.galoplariAl(s.atId, { once: ref, sonra: sinir }).filter((g) => g.tur !== "Kenter");
+      // Koşu mesafesine uygun galoplar öncelikli (2000m koşuda 400m sprint "en iyi galop" sayılmaz)
+      const gereken = (kosu.mesafe || 1400) >= 1900 ? 1000 : (kosu.mesafe || 1400) >= 1500 ? 800 : 600;
+      const uygun = l.some((g) => g.mesafe >= gereken) ? l.filter((g) => g.mesafe >= gereken) : l;
+      let enIyi = null, son400 = null, hiz = null;
+      for (const g of uygun) {
+        const p = V.puan(g);
+        if (p != null && (!enIyi || p > enIyi.puan)) enIyi = { g, puan: p };
+      }
+      for (const g of l) {
+        const p = V.puan(g);
+        if (g.dereceler["400"]) {
+          const p4 = V.puan(g, 400);
+          if (p4 != null && (!son400 || p4 > son400.puan)) son400 = { g, puan: p4, t: g.dereceler["400"] };
+        }
+        if (g.mesafe <= 600 && p != null && (!hiz || p > hiz.puan)) hiz = { g, puan: p };
+      }
+      const sonAlti = V.galoplariAl(s.atId, { once: ref }).filter((g) => g.tur !== "Kenter").slice(0, 6).reverse().map((g) => V.puan(g)).filter((p) => p != null);
+      s.enIyiGalop = enIyi;
+      s.son400 = son400;
+      s.hiz = hiz;
+      s.egim = sonAlti.length >= 3 ? V.egim(sonAlti) : 0;
+      s.galop21 = l.length;
+      s.kagit = 0.5 * s.hpN + 0.5 * s.formN;                 // kâğıt üstü güç (handikap + son yarışlar)
+      s.galopGuc = 0.6 * (enIyi?.puan ?? 25) + 0.4 * s.hazirlik.skor; // galop + hazırlık gücü
+      s.roller = [];
+    }
+    const sirala = (f) => satirlar.slice().sort((a, b) => f(b) - f(a));
+    const rank = (liste, s) => liste.indexOf(s) + 1;
+    const galopSira = sirala((s) => s.galopGuc);
+    const kagitSira = sirala((s) => s.kagit);
+    const n = satirlar.length;
+    satirlar.forEach((s) => { s.galopRank = rank(galopSira, s); s.kagitRank = rank(kagitSira, s); });
+
+    const lider = galopSira[0];
+    const bitirici = sirala((s) => s.son400?.puan ?? -1).find((s) => s.son400);
+    const hizli = sirala((s) => s.hiz?.puan ?? -1).find((s) => s.hiz);
+    const yukselen = sirala((s) => s.egim).find((s) => s.egim > 2 && s !== lider);
+    const bombalar = satirlar
+      .filter((s) => s.kagitRank > Math.ceil(n / 2) && s.galopRank <= (n >= 10 ? 3 : 2) && s.hazirlik.skor >= 60)
+      .sort((a, b) => (b.kagitRank - b.galopRank) - (a.kagitRank - a.galopRank))
+      .slice(0, 2);
+    const supheliler = kagitSira.slice(0, 2).filter((s) => s.hazirlik.skor < 45 || s.galopRank > Math.ceil(n / 2) || (s.egim < -3 && s.galopRank > 2));
+
+    const ekle = (s, kod) => s && !s.roller.includes(kod) && s.roller.push(kod);
+    ekle(lider, "lider");
+    ekle(hizli, "hiz");
+    ekle(bitirici, "bitirici");
+    ekle(yukselen, "yukselen");
+    bombalar.forEach((s) => ekle(s, "bomba"));
+    supheliler.forEach((s) => ekle(s, "supheli"));
+    satirlar.forEach((s) => { if (s.olasilik >= 0.32 && s.hazirlik.skor >= 70) ekle(s, "banko"); });
+
+    // Yorum metni
+    const ad = (s) => `${s.no} ${s.at}`;
+    const gd = (x) => (x ? `${x.g.mesafe}m ${GM.derece(x.g.dereceler[x.g.mesafe])}` : "");
+    const cumleler = [];
+    if (lider?.enIyiGalop) cumleler.push(`Galoplarda önde ${ad(lider)}: son 21 günün en iyi galobu ${gd(lider.enIyiGalop)} (puan ${lider.enIyiGalop.puan}), hazırlık ${lider.hazirlik.skor}/100.`);
+    if (hizli && hizli !== lider) cumleler.push(`Kısa galoplarda en hızlısı ${ad(hizli)} (${gd(hizli.hiz)}); startta hızlı çıkıp önde koşabilir.`);
+    else if (hizli) cumleler.push(`${ad(hizli)} kısa galoplarda da en hızlısı; önden kaçmayı deneyebilir.`);
+    if (bitirici) cumleler.push(`Son 400'de en güçlü bitiren ${ad(bitirici)} (${GM.derece(bitirici.son400.t)}); tempo yüksek geçerse arkadan gelebilir.`);
+    if (yukselen) cumleler.push(`${ad(yukselen)} galop formu yükselişte (her galopta ortalama +${yukselen.egim.toFixed(1)} puan).`);
+    bombalar.forEach((s) => cumleler.push(`💣 Bomba adayı ${ad(s)}: kâğıt üstünde ${s.kagitRank}. sırada (HP ${s.hp ?? "—"}, son 6: ${s.son6 || "—"}) ama galop + hazırlıkta ${s.galopRank}. sırada${s.enIyiGalop ? ` — ${gd(s.enIyiGalop)}` : ""}.`));
+    supheliler.forEach((s) => cumleler.push(`⚠️ Şüpheli favori ${ad(s)}: kâğıt üstünde güçlü ama ${s.hazirlik.skor < 45 ? `hazırlık zayıf (${s.hazirlik.skor}/100${s.hazirlik.gunFark != null ? `, son galop koşudan ${s.hazirlik.gunFark} gün önce` : ""})` : s.galopRank > Math.ceil(n / 2) ? `galoplarda ${s.galopRank}. sırada kalıyor` : "galop formu düşüşte"}.`));
+    if (!bombalar.length) cumleler.push("Galoplara göre belirgin bir sürpriz adayı görünmüyor; sıralama kâğıt üstüyle uyumlu.");
+    return { kosu, satirlar, lider, hizli, bitirici, yukselen, bombalar, supheliler, yorum: cumleler };
+  };
+
+  V.ROLLER = {
+    banko: { ad: "Banko adayı", ikon: "🎯", sinif: "yesil", acik: "Model olasılığı %32+ ve hazırlık 70+" },
+    lider: { ad: "Galop lideri", ikon: "🥇", sinif: "yesil", acik: "Galop kalitesi + hazırlıkta koşunun 1 numarası" },
+    hiz: { ad: "Erken hız", ikon: "⚡", sinif: "sari", acik: "400–600m galoplarda en hızlı; önde koşabilir" },
+    bitirici: { ad: "Arkadan gelir", ikon: "🏁", sinif: "sari", acik: "Son 400 derecesi en güçlü; sonda açılır" },
+    yukselen: { ad: "Yükselen form", ikon: "📈", sinif: "yesil", acik: "Son galoplarında puanı düzenli artıyor" },
+    bomba: { ad: "Bomba / sürpriz", ikon: "💣", sinif: "kirmizi", acik: "Kâğıt üstünde zayıf, galoplarda güçlü" },
+    supheli: { ad: "Şüpheli favori", ikon: "⚠️", sinif: "kirmizi", acik: "Kâğıt üstünde güçlü ama hazırlık / galop zayıf" },
+  };
+  GM.rolRozet = (kod) => {
+    const r = V.ROLLER[kod];
+    return r ? `<span class="rozet ${r.sinif}" title="${GM.esc(r.acik)}">${r.ikon} ${GM.esc(r.ad)}</span>` : "";
+  };
+
   V.kuponOlustur = function (ayaklar, { butce, birimFiyat, strateji = "dengeli", sabit = {} }) {
     const secim = ayaklar.map((a, i) => (sabit[i] && sabit[i].length ? [...sabit[i]] : [a.satirlar[0].no]));
     const kilitli = ayaklar.map((_, i) => !!(sabit[i] && sabit[i].length));

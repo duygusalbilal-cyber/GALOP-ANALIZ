@@ -57,13 +57,16 @@ TIP_MESAFE = {"sprinter": [400, 600, 800], "mil": [600, 800, 1000], "orta": [800
 def tip_mesafeden(m):
     return "sprinter" if m <= 1300 else "mil" if m <= 1600 else "orta" if m <= 2000 else "uzun"
 
+def tr_upper(s):
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
 kullanilan = set()
 def isim_uret(irk, ulke):
     while True:
         if ulke != "TR" or (irk == "İngiliz" and random.random() < 0.45):
             ad = f"{random.choice(EN_SIFAT)} {random.choice(EN_ISIM)}".upper()
         else:
-            ad = f"{random.choice(TR_SIFAT)} {random.choice(TR_ISIM)}".upper()
+            ad = tr_upper(f"{random.choice(TR_SIFAT)} {random.choice(TR_ISIM)}")
         if random.random() < 0.15:
             ad += random.choice([" II", " BEY", " KID", " STAR"]) if ulke != "TR" else random.choice([" BEY", " HAN", " KIZ", "IM"])
         if ad not in kullanilan:

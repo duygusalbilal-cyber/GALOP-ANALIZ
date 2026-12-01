@@ -9,6 +9,7 @@ Türkiye ve dünyadan **en iyi galopları**, **idman hazırlıklarını**, **at 
 | Bölüm | Neler var |
 |---|---|
 | ⏱️ **En İyi Galoplar** | 400–1400m mesafelere göre sıralama · ülke (🇹🇷 🇺🇸 🇦🇺 🇬🇧 🇮🇪 🇫🇷 🇯🇵 🇭🇰 🇦🇪), ırk, hipodrom, pist, yaş, durum, idman türü, dönem filtreleri · **galop puanı** (0–100) · km/s ve son 400 · mesafe rekorları |
+| 🔎 **Yarış Analizi** | Gün + hipodrom seç (ör. 2 Aralık Ankara) → **tüm koşular** için: galoplarda önde olan, önden gidebilecek (erken hız), arkadan gelebilecek (son 400 en güçlü), yükselen form, 💣 **bomba / sürpriz adayları** (kâğıt üstünde zayıf, galoplarda güçlü), ⚠️ şüpheli favoriler · her koşu için otomatik yorum · günün bankoları / bombaları özeti · analizi kopyalayıp paylaşma |
 | 🎫 **Altılı Oluşturucu** | Hipodrom + gün seç (ör. Ankara) → her ayakta atların **güç puanı** ve model olasılığı · bütçe + birim fiyat + strateji (banko / dengeli / geniş) ile otomatik kupon · satıra dokunarak elle düzenleme · kopyala / paylaş · günün en hazır atları |
 | 📋 **İdman Hazırlıkları** | **Hazırlık analizi** (7 kriterle 100 üzerinden skor) · 7 hazır idman programı (İngiliz sprinter / mil / uzun, Arap, 2 yaşlı tay, uzun aradan dönüş, koşudan koşuya) · **planlayıcı** (koşu tarihine göre takvim, atın gerçek galoplarıyla karşılaştırma, .ics indirme) · galop okuma rehberi ve yurt dışı terimler |
 | 🐎 **At Profilleri** | Arama, ülke/ırk filtresi, form puanına göre sıralama · profil: en iyi dereceler, form grafiği (puan veya mesafe derecesi + eğilim çizgisi), hazırlık analizi, tüm galop geçmişi, favoriler, kişisel notlar |

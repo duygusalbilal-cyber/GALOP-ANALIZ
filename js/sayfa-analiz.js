@@ -1,0 +1,139 @@
+/* Yarış Analizi: seçilen gün + hipodromdaki TÜM koşular için detaylı galop analizi */
+(function (GM) {
+  const V = GM.V;
+  let S = { gun: null, ...GM.depo.al("analizAyar", {}) };
+
+  const gd = (x) => (x ? `${x.g.mesafe}m <b class="num">${GM.derece(x.g.dereceler[x.g.mesafe])}</b>` : "—");
+
+  function kosuBolumu(d) {
+    const k = d.kosu;
+    const satirlar = d.satirlar.slice().sort((a, b) => a.galopRank - b.galopRank);
+    return `<section class="kart" id="kosu-${k.no}">
+      <div class="satir" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 style="margin:0">${k.no}. Koşu ${k.altiliAyak ? `<span class="rozet sari">${k.altiliAyak}. ayak</span>` : ""}</h2>
+          <div class="alt-baslik" style="margin:2px 0 0">${GM.esc(k.saat || "")} · ${k.mesafe}m ${GM.esc(k.pist || "")} · ${GM.irkRozet(k.irk)} · ${GM.esc(k.cins || "")}${k.yasGrubu ? " · " + GM.esc(k.yasGrubu) + " yaş" : ""} · ${d.satirlar.length} at</div>
+        </div>
+      </div>
+
+      <div class="izgara" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        ${ozetKutu("🥇 Galoplarda önde", d.lider, (s) => `${gd(s.enIyiGalop)} · puan ${s.enIyiGalop?.puan ?? "—"}`)}
+        ${ozetKutu("⚡ Önden gidebilir", d.hizli, (s) => gd(s.hiz))}
+        ${ozetKutu("🏁 Arkadan gelebilir", d.bitirici, (s) => `son 400: <b class="num">${GM.derece(s.son400.t)}</b>`)}
+        ${d.bombalar.length ? d.bombalar.map((b) => ozetKutu("💣 Bomba adayı", b, (s) => `kâğıtta ${s.kagitRank}., galopta ${s.galopRank}.`)).join("") : ozetKutu("💣 Bomba adayı", null)}
+      </div>
+
+      <div class="bilgi-not" style="font-size:14px;color:var(--metin)">
+        <b>📝 Yorum</b><ul style="margin:6px 0 0;padding-left:18px">${d.yorum.map((c) => `<li>${GM.esc(c)}</li>`).join("")}</ul>
+      </div>
+
+      <div class="tablo-sar"><table class="t">
+        <thead><tr><th>Galop<br>sırası</th><th>No</th><th>At</th><th>Rol</th><th>En iyi galop (21 gün)</th><th>Son 400</th><th>Son galop</th><th>Hazırlık</th><th>Form</th><th>Kâğıt<br>sırası</th><th>Olasılık*</th></tr></thead>
+        <tbody>${satirlar.map((s) => {
+          const sg = s.hazirlik.sonGalop;
+          const egilim = s.egim > 2 ? "📈" : s.egim < -2 ? "📉" : "➡️";
+          return `<tr class="${s.roller.includes("bomba") ? "en-iyi" : ""}">
+            <td class="n"><b>${s.galopRank}</b></td>
+            <td class="n">${s.no}</td>
+            <td><a href="#/at/${encodeURIComponent(s.atId)}"><b>${GM.esc(s.at)}</b></a><br><small>${GM.esc(s.jokey || "")}${s.kilo ? " · " + s.kilo + " kg" : ""}${s.hp != null ? " · HP " + s.hp : ""}</small></td>
+            <td style="white-space:normal;min-width:120px">${s.roller.map(GM.rolRozet).join(" ") || ""}</td>
+            <td>${s.enIyiGalop ? `${gd(s.enIyiGalop)} <small>p${s.enIyiGalop.puan}</small>` : "—"}</td>
+            <td>${s.son400 ? `<span class="num">${GM.derece(s.son400.t)}</span> <small>p${s.son400.puan}</small>` : "—"}</td>
+            <td>${sg ? `${GM.kisaTarih(sg.tarih)} <small>(${s.hazirlik.gunFark}g önce)</small>` : "—"}</td>
+            <td><span class="rozet ${s.hazirlik.skor >= 70 ? "yesil" : s.hazirlik.skor >= 45 ? "sari" : "kirmizi"}">${s.hazirlik.skor}</span></td>
+            <td>${egilim} <small>${GM.esc(s.son6 || "")}</small></td>
+            <td class="n">${s.kagitRank}</td>
+            <td class="n">%${(s.olasilik * 100).toFixed(0)}</td>
+          </tr>`;
+        }).join("")}</tbody></table></div>
+    </section>`;
+  }
+
+  function ozetKutu(baslik, s, detay) {
+    return `<div class="istat"><div class="e">${baslik}</div>
+      ${s ? `<div style="font-weight:800;font-size:16px;margin-top:3px"><a href="#/at/${encodeURIComponent(s.atId)}">${s.no} · ${GM.esc(s.at)}</a></div><div class="a">${detay(s)}</div>` : '<div class="a" style="margin-top:6px">Belirgin aday yok</div>'}</div>`;
+  }
+
+  function metinOlustur(gun, detaylar) {
+    const satir = [`🏇 ${gun.hipodrom} — ${GM.tarih(gun.tarih)} galop analizi`, ""];
+    for (const d of detaylar) {
+      const k = d.kosu;
+      satir.push(`${k.no}. KOŞU ${k.altiliAyak ? `(${k.altiliAyak}. ayak) ` : ""}${k.saat || ""} · ${k.mesafe}m ${k.pist || ""}`);
+      d.yorum.forEach((c) => satir.push("• " + c));
+      satir.push("");
+    }
+    satir.push("Galop Merkezi · Tahmindir, garanti değildir.");
+    return satir.join("\n");
+  }
+
+  GM.sayfalar.analiz = function (el, param) {
+    S = { ...S, ...GM.depo.al("analizAyar", {}) };
+    const G = V.programGunleri();
+    if (!G.length) {
+      el.innerHTML = `<h1 class="sayfa">Yarış Analizi</h1><div class="bos">Yarış programı verisi yok.</div>`;
+      return;
+    }
+    const ref = V.refTarih();
+    if (param && G.find((g) => g.tarih + "|" + g.hipodrom === param)) S.gun = param;
+    if (!S.gun || !G.find((g) => g.tarih + "|" + g.hipodrom === S.gun)) {
+      const ilk = G.find((g) => g.tarih >= ref && g.hipodrom === "Ankara") || G.find((g) => g.tarih >= ref) || G[0];
+      S.gun = ilk.tarih + "|" + ilk.hipodrom;
+    }
+    const gun = G.find((g) => g.tarih + "|" + g.hipodrom === S.gun);
+    const detaylar = gun.kosular.map((k) => V.kosuDetay(k));
+    const hepsi = detaylar.flatMap((d) => d.satirlar.map((s) => ({ s, k: d.kosu })));
+    const bankolar = hepsi.filter((x) => x.s.roller.includes("banko"));
+    const bombalar = hepsi.filter((x) => x.s.roller.includes("bomba"));
+    const supheliler = hepsi.filter((x) => x.s.roller.includes("supheli"));
+    const liste = (l, f) => l.length ? l.map((x) => `<div class="kontrol"><div style="flex:1"><a href="#/at/${encodeURIComponent(x.s.atId)}"><b>${GM.esc(x.s.at)}</b></a> <small>· <a href="#kosu-${x.k.no}" data-kosu="${x.k.no}">${x.k.no}. koşu</a>${x.k.altiliAyak ? ` (${x.k.altiliAyak}. ayak)` : ""} · No ${x.s.no}</small><small>${f(x.s)}</small></div></div>`).join("") : '<div class="alt-baslik" style="margin:6px 0">Yok</div>';
+
+    el.innerHTML = `
+      <h1 class="sayfa">Yarış Analizi</h1>
+      <p class="alt-baslik">Seçilen günün tüm koşuları için galop analizi: kim önde, kim arkadan gelebilir, sürpriz ve bomba adayları</p>
+      <div class="cipler" id="gunCip">
+        ${G.map((g) => `<button class="cip ${S.gun === g.tarih + "|" + g.hipodrom ? "aktif" : ""}" data-g="${g.tarih}|${GM.esc(g.hipodrom)}">${GM.kisaTarih(g.tarih)} ${GM.gunAdi(g.tarih)} · ${GM.esc(g.hipodrom)}</button>`).join("")}
+      </div>
+
+      <div class="kart" style="margin-top:12px;border:2px solid var(--altin)">
+        <div class="satir" style="justify-content:space-between">
+          <div><b style="font-size:18px">${GM.esc(gun.hipodrom)} · ${GM.tarih(gun.tarih)} ${GM.gunAdi(gun.tarih)}</b><div class="alt-baslik" style="margin:0">${gun.kosular.length} koşu · ${hepsi.length} at</div></div>
+          <div class="satir"><button class="btn altin kucuk" id="kopyala">📋 Analizi kopyala</button><a class="btn ikincil kucuk" href="#/altili" id="altiliGit">🎫 Altılı kuponu</a></div>
+        </div>
+        <div class="cipler" style="margin-top:10px" id="kosuCip">${gun.kosular.map((k) => `<button class="cip" data-kosu="${k.no}">${k.no}. koşu${k.altiliAyak ? " ★" : ""}</button>`).join("")}</div>
+      </div>
+
+      <div class="izgara" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <div class="kart"><h3 class="mt0">🎯 Günün bankoları</h3>${liste(bankolar, (s) => `olasılık %${(s.olasilik * 100).toFixed(0)} · hazırlık ${s.hazirlik.skor}`)}</div>
+        <div class="kart"><h3 class="mt0">💣 Günün bombaları</h3>${liste(bombalar, (s) => `kâğıtta ${s.kagitRank}. → galopta ${s.galopRank}. · hazırlık ${s.hazirlik.skor}`)}</div>
+        <div class="kart"><h3 class="mt0">⚠️ Şüpheli favoriler</h3>${liste(supheliler, (s) => `kâğıtta ${s.kagitRank}. · galopta ${s.galopRank}. · hazırlık ${s.hazirlik.skor}`)}</div>
+      </div>
+
+      <details class="acilir"><summary>ℹ️ Roller ne anlama geliyor?</summary><div><dl class="terim">
+        ${Object.values(V.ROLLER).map((r) => `<dt>${r.ikon} ${r.ad}</dt><dd>${r.acik}</dd>`).join("")}
+        <dt>Galop sırası</dt><dd>%60 son 21 günün en iyi galop puanı + %40 hazırlık skoru.</dd>
+        <dt>Kâğıt sırası</dt><dd>Handikap puanı ve son 6 yarış formu — yani galoplara bakmadan beklenen sıra.</dd>
+      </dl></div></details>
+
+      ${detaylar.map(kosuBolumu).join("")}
+
+      <div class="bilgi-not">*Olasılıklar ve roller galop verilerinden türetilen model tahminleridir; yarış sonucunu garanti etmez. Bahis 18 yaş altına yasaktır.</div>`;
+
+    el.querySelectorAll("#gunCip .cip").forEach((b) => (b.onclick = () => {
+      S.gun = b.dataset.g;
+      GM.depo.yaz("analizAyar", S);
+      const a = GM.depo.al("altiliAyar", {}); a.gun = S.gun; GM.depo.yaz("altiliAyar", a);
+      GM.sayfalar.analiz(el);
+    }));
+    el.querySelectorAll("[data-kosu]").forEach((b) => (b.onclick = (e) => {
+      e.preventDefault();
+      const h = el.querySelector("#kosu-" + b.dataset.kosu);
+      if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+    el.querySelector("#altiliGit").onclick = () => { const a = GM.depo.al("altiliAyar", {}); a.gun = S.gun; GM.depo.yaz("altiliAyar", a); };
+    const metin = metinOlustur(gun, detaylar);
+    el.querySelector("#kopyala").onclick = async () => {
+      try { await navigator.clipboard.writeText(metin); GM.toast("Analiz kopyalandı"); }
+      catch { GM.toast("Kopyalanamadı"); }
+    };
+  };
+})(window.GM);
