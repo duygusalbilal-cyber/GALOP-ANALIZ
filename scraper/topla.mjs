@@ -103,11 +103,11 @@ function tablodanGaloplar(tablo, kaynak) {
   // Satır bazlı biçim (ABD/AUS): "Distance" + "Time" sütunları
   const satirMesafe = s.mesafe || sutunBul(b, /^dist/i, /^mesafe$/i, /^msf/i);
   const satirDerece = s.derece || sutunBul(b, /^time$/i, /^derece$/i, /^süre|^sure/i);
-  if (!col.at || (!Object.keys(mesafeSut).length && !(satirMesafe && satirDerece))) return [];
+  if ((!col.at && !kaynak.sabitAt) || (!Object.keys(mesafeSut).length && !(satirMesafe && satirDerece))) return [];
 
   const sonuc = [];
   tablo.satirlar.forEach((r, i) => {
-    const ad = trUpper(r[col.at]);
+    const ad = kaynak.sabitAt ? kaynak.sabitAt.ad : trUpper(r[col.at]);
     if (!ad) return;
     const dereceler = {};
     for (const [m, h] of Object.entries(mesafeSut)) {
@@ -124,7 +124,7 @@ function tablodanGaloplar(tablo, kaynak) {
     const v = kaynak.varsayilan || {};
     const g = {
       at: ad,
-      atId: slug(ad),
+      atId: kaynak.sabitAt ? kaynak.sabitAt.atId : slug(ad),
       irk: normIrk(r[col.irk]) || v.irk || null,
       cinsiyet: r[col.cins] || v.cinsiyet || null,
       yas: parseInt(r[col.yas], 10) || null,
@@ -166,6 +166,8 @@ async function kaynaktanTopla(kaynak) {
     try {
       const html = await getir(u.url, { gecikmeMs: CONFIG.istekArasiBeklemeMs });
       const tablolar = tablolariAyristir(html);
+      raporla(`Galop kaynağı: ${kaynak.ad}`, u.url, html);
+      ornekKaydet(`galop-${slug(kaynak.ad).toLowerCase().slice(0, 30)}.html`, html);
       let adet = 0;
       for (const t of tablolar) {
         const g = tablodanGaloplar(t, { ...kaynak, _tarihISO: u.tarih });
@@ -174,33 +176,107 @@ async function kaynaktanTopla(kaynak) {
       }
       console.log(`  ✓ ${u.url} → ${tablolar.length} tablo, ${adet} galop`);
     } catch (e) {
+      raporla(`Galop kaynağı: ${kaynak.ad}`, u.url, null, e.message);
       console.warn(`  ✗ ${e.message}`);
     }
   }
   return hepsi;
 }
 
+// ---- Hata ayıklama raporu (GitHub Actions'ta neyin çekildiğini görmek için) ----
+const DEBUG_DIR = path.join(KOK, "scraper", "debug");
+const rapor = [];
+function raporla(baslik, url, html, ek = "") {
+  const tablolar = html ? tablolariAyristir(html) : [];
+  const linkler = html ? [...new Set([...html.matchAll(/href="([^"]*(?:Idman|idman|Galop|galop|AtId|SehirId)[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))].slice(0, 12) : [];
+  rapor.push([
+    `### ${baslik}`, `- URL: ${url}`, `- Boyut: ${html ? html.length : 0} karakter, ${tablolar.length} tablo`,
+    ...tablolar.slice(0, 3).map((t, i) => `- Tablo ${i + 1} başlıkları: ${t.basliklar.join(" | ")} (${t.satirlar.length} satır)`),
+    ...(linkler.length ? ["- Örnek linkler:", ...linkler.map((l) => `  - ${l}`)] : []),
+    ek ? `- Not: ${ek}` : "", "",
+  ].join("\n"));
+}
+function ornekKaydet(ad, html) {
+  try { fs.mkdirSync(DEBUG_DIR, { recursive: true }); fs.writeFileSync(path.join(DEBUG_DIR, ad), String(html).slice(0, 60000)); } catch {}
+}
+
+const TR_SEHIRLER = ["Adana", "Ankara", "Antalya", "Bursa", "Diyarbakır", "Elazığ", "İstanbul", "İzmir", "Kocaeli", "Şanlıurfa"];
+
 async function programlariTopla() {
   const P = CONFIG.programlar;
   if (!P || !P.aktif) return [];
   const sonuc = [];
   for (let i = 0; i < (P.gunSayisi || 2); i++) {
-    const d = new Date(Date.now() + i * 864e5);
-    const iso = tarihFormat(d, true);
+    // Türkiye saatine göre gün (UTC+3)
+    const d = new Date(Date.now() + 3 * 3600e3 + i * 864e5);
+    const iso = d.toISOString().slice(0, 10);
     const [y, a, g] = iso.split("-");
-    const tarihStr = (P.tarihBicimi || "GG/AA/YYYY").replace("GG", g).replace("AA", a).replace("YYYY", y);
-    for (const sehir of P.sehirler) {
-      const url = P.url.replace("{sehirId}", sehir.id).replace("{tarih}", encodeURIComponent(tarihStr)).replace("{sehir}", encodeURIComponent(sehir.ad));
+    const tarihStr = `${g}/${a}/${y}`;
+    // 1) Günün sayfasından o gün yarışan şehirleri ve SehirId'lerini bul
+    let sehirler = [];
+    const gunUrl = `${P.tabanUrl}?QueryParameter_Tarih=${encodeURIComponent(tarihStr)}`;
+    try {
+      const html = await getir(gunUrl, { gecikmeMs: CONFIG.istekArasiBeklemeMs });
+      raporla(`Gün sayfası ${iso}`, gunUrl, html);
+      if (i === 0) ornekKaydet("gun-sayfasi.html", html);
+      const bulunan = new Map();
+      for (const m of html.matchAll(/SehirId=(\d+)[^"']*?SehirAdi=([^"'&]+)/g)) {
+        const ad = decodeURIComponent(m[2].replace(/\+/g, " ")).trim();
+        if (TR_SEHIRLER.includes(ad)) bulunan.set(ad, m[1]);
+      }
+      sehirler = [...bulunan].map(([ad, id]) => ({ ad, id }));
+      console.log(`  ${iso}: ${sehirler.map((s) => s.ad).join(", ") || "şehir bulunamadı"}`);
+    } catch (e) {
+      raporla(`Gün sayfası ${iso}`, gunUrl, null, e.message);
+      console.warn(`  ✗ gün sayfası ${iso}: ${e.message}`);
+    }
+    if (!sehirler.length) sehirler = P.sehirler; // yedek: yapılandırmadaki liste
+    // 2) Her şehrin programı
+    for (const sehir of sehirler) {
+      const url = `${P.tabanUrl}?SehirId=${sehir.id}&QueryParameter_Tarih=${encodeURIComponent(tarihStr)}&SehirAdi=${encodeURIComponent(sehir.ad)}`;
       try {
         const html = await getir(url, { gecikmeMs: CONFIG.istekArasiBeklemeMs });
         const k = programAyristir(html, { tarih: iso, hipodrom: sehir.ad, atIdUret: slug });
-        if (k.length) console.log(`  ✓ ${sehir.ad} ${iso}: ${k.length} koşu`);
+        raporla(`Program ${sehir.ad} ${iso}`, url, html, `${k.length} koşu ayrıştırıldı`);
+        if (!k.length) ornekKaydet(`program-${slug(sehir.ad)}.html`, html);
+        if (k.length) console.log(`  ✓ ${sehir.ad} ${iso}: ${k.length} koşu, ${k.reduce((t, x) => t + x.kosanlar.length, 0)} at`);
         sonuc.push(...k);
       } catch (e) {
+        raporla(`Program ${sehir.ad} ${iso}`, url, null, e.message);
         console.warn(`  ✗ ${sehir.ad} ${iso}: ${e.message}`);
       }
     }
   }
+  return sonuc;
+}
+
+/** Programdaki her atın idman (galop) sayfasını ziyaret edip galoplarını toplar. */
+async function kosanlarinGaloplari(kosular) {
+  const sonuc = [];
+  const ziyaret = new Set();
+  let ornekKaydedildi = false;
+  const limit = CONFIG.programlar?.atBasinaGalopLimiti ?? 400;
+  for (const k of kosular) {
+    for (const r of k.kosanlar) {
+      const link = r._idmanLink || null;
+      if (!link || ziyaret.has(link) || ziyaret.size >= limit) continue;
+      ziyaret.add(link);
+      const url = link.startsWith("http") ? link : "https://www.tjk.org" + link;
+      try {
+        const html = await getir(url, { gecikmeMs: 1200 });
+        let adet = 0;
+        for (const t of tablolariAyristir(html)) {
+          const g = tablodanGaloplar(t, { ad: "TJK at idman sayfası", ulke: "TR", tabanUrl: "https://www.tjk.org", sabitAt: { ad: r.at, atId: r.atId }, varsayilan: { irk: k.irk } });
+          adet += g.length;
+          sonuc.push(...g);
+        }
+        if (!ornekKaydedildi) { raporla(`Örnek at idman sayfası (${r.at})`, url, html, `${adet} galop`); ornekKaydet("at-idman-ornek.html", html); ornekKaydedildi = true; }
+      } catch (e) {
+        if (!ornekKaydedildi) { raporla(`Örnek at idman sayfası (${r.at})`, url, null, e.message); ornekKaydedildi = true; }
+      }
+    }
+  }
+  console.log(`  Koşacak atların idman sayfalarından ${sonuc.length} galop (${ziyaret.size} sayfa)`);
   return sonuc;
 }
 
@@ -286,6 +362,17 @@ async function main() {
   } else if (dosyaIdx < 0) {
     console.log("→ Yarış programları");
     yeniProgram = await programlariTopla();
+    if (yeniProgram.length) {
+      console.log("→ Koşacak atların galopları");
+      yeni.push(...(await kosanlarinGaloplari(yeniProgram)));
+    }
+  }
+  for (const k of yeniProgram) for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; }
+  if (!KURU && dosyaIdx < 0) {
+    try {
+      fs.mkdirSync(DEBUG_DIR, { recursive: true });
+      fs.writeFileSync(path.join(DEBUG_DIR, "rapor.md"), `# Son çalışma raporu\n\n${new Date().toISOString()}\n\nGalop: ${yeni.length} · Koşu: ${yeniProgram.length}\n\n${rapor.join("\n")}`);
+    } catch {}
   }
 
   if (!yeni.length && !yeniProgram.length) {

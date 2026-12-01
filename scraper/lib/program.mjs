@@ -55,7 +55,10 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
       // At adının yanındaki ekleri (KG, DB, SK gibi takılar) temizle
       const ad = trUpper(r[c.at]).replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+(KG|DB|SK|K|GKR|ÖG|BB|T|YP)+$/g, "").trim();
       if (!ad) return;
+      const hrefler = (t.linkler[idx] || []).filter(Boolean);
       kosu.kosanlar.push({
+        _idmanLink: hrefler.find((h) => /idman|galop/i.test(h)) || null,
+        _atLink: hrefler.find((h) => /AtId|AtKosu/i.test(h)) || null,
         no: parseInt(r[c.no], 10) || idx + 1,
         atId: atIdUret(ad),
         at: ad,

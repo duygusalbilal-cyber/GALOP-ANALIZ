@@ -56,7 +56,7 @@
     }
     const ref = V.refTarih();
     if (!S.gun || !G.find((g) => g.tarih + "|" + g.hipodrom === S.gun)) {
-      const ilk = G.find((g) => g.tarih >= ref && g.hipodrom === "Ankara") || G.find((g) => g.tarih >= ref) || G[0];
+      const ilk = G.find((g) => g.tarih >= ref) || G[0];
       S.gun = ilk.tarih + "|" + ilk.hipodrom;
     }
     const gun = G.find((g) => g.tarih + "|" + g.hipodrom === S.gun);

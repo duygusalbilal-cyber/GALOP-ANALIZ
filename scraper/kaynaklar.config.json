@@ -2,27 +2,55 @@
   "_aciklama": "Veri kaynakları. Yeni site eklemek için 'kaynaklar' listesine nesne ekleyin. {tarih} = GG.AA.YYYY, {isoTarih} = YYYY-AA-GG; 'gunSayisi' > 0 ise son N günün her biri için ayrı istek atılır. 'sutunlar' boşsa başlıklar otomatik tanınır (Türkçe ve İngilizce). 'aktif': false olan kaynaklar atlanır. Bir siteyi etkinleştirmeden önce kullanım şartlarını ve robots.txt dosyasını kontrol edin.",
   "saklamaGunu": 365,
   "istekArasiBeklemeMs": 2000,
-
   "programlar": {
-    "_not": "TJK günlük yarış programı (altılı ayakları için). Şehir kimlikleri ve adres yapısı ilk çalıştırmada doğrulanmalıdır.",
+    "_not": "TJK günlük yarış programı. O gün yarışan şehirler gün sayfasından otomatik bulunur; bulunamazsa 'sehirler' listesi kullanılır (İstanbul=3 doğrulandı, diğer kimlikler tahmindir). Programdaki her atın idman (galop) sayfası da ziyaret edilir.",
     "aktif": true,
-    "url": "https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId={sehirId}&QueryParameter_Tarih={tarih}&SehirAdi={sehir}",
-    "tarihBicimi": "GG/AA/YYYY",
+    "tabanUrl": "https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami",
     "gunSayisi": 2,
+    "atBasinaGalopLimiti": 400,
     "sehirler": [
-      { "ad": "Adana", "id": 1 },
-      { "ad": "İzmir", "id": 2 },
-      { "ad": "İstanbul", "id": 3 },
-      { "ad": "Bursa", "id": 4 },
-      { "ad": "Ankara", "id": 5 },
-      { "ad": "Şanlıurfa", "id": 6 },
-      { "ad": "Elazığ", "id": 7 },
-      { "ad": "Diyarbakır", "id": 8 },
-      { "ad": "Kocaeli", "id": 9 },
-      { "ad": "Antalya", "id": 10 }
+      {
+        "ad": "Adana",
+        "id": 1
+      },
+      {
+        "ad": "İzmir",
+        "id": 2
+      },
+      {
+        "ad": "İstanbul",
+        "id": 3
+      },
+      {
+        "ad": "Bursa",
+        "id": 4
+      },
+      {
+        "ad": "Ankara",
+        "id": 5
+      },
+      {
+        "ad": "Şanlıurfa",
+        "id": 6
+      },
+      {
+        "ad": "Elazığ",
+        "id": 7
+      },
+      {
+        "ad": "Diyarbakır",
+        "id": 8
+      },
+      {
+        "ad": "Kocaeli",
+        "id": 9
+      },
+      {
+        "ad": "Antalya",
+        "id": 10
+      }
     ]
   },
-
   "kaynaklar": [
     {
       "ad": "TJK İdman İstatistikleri (Türkiye)",
@@ -39,7 +67,9 @@
       "aktif": false,
       "url": "https://www.equibase.com/",
       "tarihBicimi": "AGY",
-      "varsayilan": { "irk": "İngiliz" },
+      "varsayilan": {
+        "irk": "İngiliz"
+      },
       "_not": "Equibase verileri lisanslıdır; otomatik toplama kullanım şartlarıyla yasaklanmıştır. Lisanslı veri akışı (Equibase / DRF) alındığında 'url' alanına o adresi yazın. Satır bazlı biçim (Horse, Date, Track, Distance '4f', Time ':47.80', Note 'B/H') otomatik tanınır."
     },
     {
@@ -47,7 +77,9 @@
       "ulke": "AU",
       "aktif": false,
       "url": "https://www.racingaustralia.horse/",
-      "varsayilan": { "irk": "İngiliz" },
+      "varsayilan": {
+        "irk": "İngiliz"
+      },
       "_not": "Deneme koşusu (barrier trial) sonuçları. Adres ve kullanım şartları doğrulandıktan sonra etkinleştirin."
     },
     {
@@ -55,7 +87,10 @@
       "ulke": "HK",
       "aktif": false,
       "url": "https://racing.hkjc.com/",
-      "varsayilan": { "irk": "İngiliz", "hipodrom": "Sha Tin" },
+      "varsayilan": {
+        "irk": "İngiliz",
+        "hipodrom": "Sha Tin"
+      },
       "_not": "Hong Kong Jokey Kulübü sabah idmanları ve barrier trial sayfaları."
     },
     {
@@ -63,7 +98,9 @@
       "ulke": "GB",
       "aktif": false,
       "url": "https://www.racingpost.com/",
-      "varsayilan": { "irk": "İngiliz" },
+      "varsayilan": {
+        "irk": "İngiliz"
+      },
       "_not": "İngiltere'de galop dereceleri sınırlı yayınlanır; çoğu abonelik gerektirir."
     },
     {
@@ -71,7 +108,9 @@
       "ulke": "FR",
       "aktif": false,
       "url": "https://www.france-galop.com/",
-      "varsayilan": { "irk": "İngiliz" },
+      "varsayilan": {
+        "irk": "İngiliz"
+      },
       "_not": "Resmi Fransız yarış otoritesi."
     },
     {
@@ -79,7 +118,9 @@
       "ulke": "JP",
       "aktif": false,
       "url": "https://www.jra.go.jp/",
-      "varsayilan": { "irk": "İngiliz" },
+      "varsayilan": {
+        "irk": "İngiliz"
+      },
       "_not": "Miho ve Ritto antrenman merkezlerindeki koşu haftası galopları (追い切り)."
     },
     {
@@ -87,7 +128,10 @@
       "ulke": "AE",
       "aktif": false,
       "url": "https://www.emiratesracing.com/",
-      "varsayilan": { "irk": "İngiliz", "hipodrom": "Meydan" },
+      "varsayilan": {
+        "irk": "İngiliz",
+        "hipodrom": "Meydan"
+      },
       "_not": "Meydan ve diğer BAE hipodromları."
     }
   ]
