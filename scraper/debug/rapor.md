@@ -1,16 +1,16 @@
 # Son çalışma raporu
 
-2026-12-01T15:52:45.533Z
+2026-12-01T17:08:29.190Z
 
-Galop: 177 · Koşu: 33
+Galop: 513 · Koşu: 33
 
 ### Gün sayfası 2026-12-01
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=01%2F12%2F2026
 - Boyut: 68492 karakter, 0 tablo
 - Örnek linkler:
   - /TR/YarisSever/Query/Page/IdmanIstatistikleri
-  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Adana&Era=today
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Antalya&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Adana&Era=today
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Karma&Era=today
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=108&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Lyon%20la%20Soie%20Fransa&Era=today
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=31&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Kempton%20Park%20Birle%C5%9Fik%20Krall%C4%B1k&Era=today
@@ -21,6 +21,40 @@ Galop: 177 · Koşu: 33
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=107&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Club%20Hipico%20de%20Concepcion%20%C5%9Eili&Era=today
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=548&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Zia%20Park%20ABD&Era=today
 
+
+### Program Antalya 2026-12-01
+- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Antalya&Era=today
+- Boyut: 687283 karakter, 7 tablo
+- Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
+- Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
+- Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (12 satır)
+- Örnek linkler:
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114613&Era=today
+  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=114613
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=113166&Era=today
+  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=113166
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114970&Era=today
+  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=114970
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114153&Era=today
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=116627&Era=today
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=115481&Era=today
+  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=115481
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=115584&Era=today
+  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=115584
+- Not: 7 koşu ayrıştırıldı
+
+İdm hücre örneği:
+```
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228833&amp;Atkodu=114613">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+---
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228833&amp;Atkodu=113166">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+```
 
 ### Program Adana 2026-12-01
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Adana&Era=today
@@ -43,26 +77,18 @@ Galop: 177 · Koşu: 33
   - ../idmanpisti/Kosu?KosuKodu=228845&Atkodu=108886
 - Not: 9 koşu ayrıştırıldı
 
-### Program Antalya 2026-12-01
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=01%2F12%2F2026&SehirAdi=Antalya&Era=today
-- Boyut: 685231 karakter, 7 tablo
-- Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
-- Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
-- Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (12 satır)
-- Örnek linkler:
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114613&Era=today
-  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=114613
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=113166&Era=today
-  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=113166
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114970&Era=today
-  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=114970
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114153&Era=today
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=116627&Era=today
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=115481&Era=today
-  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=115481
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=115584&Era=today
-  - ../idmanpisti/Kosu?KosuKodu=228833&Atkodu=115584
-- Not: 7 koşu ayrıştırıldı
+İdm hücre örneği:
+```
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228845&amp;Atkodu=109040">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+---
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228845&amp;Atkodu=116334">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+```
 
 ### Gün sayfası 2026-12-02
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=02%2F12%2F2026
@@ -103,6 +129,17 @@ Galop: 177 · Koşu: 33
   - ../idmanpisti/Kosu?KosuKodu=228862&Atkodu=111335
 - Not: 8 koşu ayrıştırıldı
 
+İdm hücre örneği:
+```
+
+
+                                            
+---
+
+
+                                            
+```
+
 ### Program Şanlıurfa 2026-12-02
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=6&QueryParameter_Tarih=02%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=tomorrow
 - Boyut: 1023905 karakter, 9 tablo
@@ -124,29 +161,18 @@ Galop: 177 · Koşu: 33
   - ../idmanpisti/Kosu?KosuKodu=228851&Atkodu=112848
 - Not: 9 koşu ayrıştırıldı
 
-### İdman sorgusu Adana 2026-12-01 koşacakları
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=1
-- Boyut: 104768 karakter, 1 tablo
-- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (51 satır)
-- Örnek linkler:
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867508
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866627
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866631
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866648
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866654
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866657
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866660
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866661
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866663
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866730
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866772
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866966
+İdm hücre örneği:
+```
 
 
-### İdman sorgusu Adana 2026-12-01 koşacakları s2
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=1&PageNumber=2
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=1&PageNumber=2 alınamadı: HTTP 504
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228851&amp;Atkodu=114246">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+---
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=228851&amp;Atkodu=114184">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+```
 
 ### İdman sorgusu Antalya 2026-12-01 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=10
@@ -167,10 +193,24 @@ Galop: 177 · Koşu: 33
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867208
 
 
-### İdman sorgusu Antalya 2026-12-01 koşacakları s2
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=10&PageNumber=2
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=10&PageNumber=2 alınamadı: HTTP 504
+### İdman sorgusu Adana 2026-12-01 koşacakları
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=01%2F12%2F2026&QueryParameter_SehirId=1
+- Boyut: 104768 karakter, 1 tablo
+- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (51 satır)
+- Örnek linkler:
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867508
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866627
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866631
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866648
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866654
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866657
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866660
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866661
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866663
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866730
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866772
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=866966
+
 
 ### İdman sorgusu İstanbul 2026-12-02 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=3
@@ -191,11 +231,6 @@ Galop: 177 · Koşu: 33
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867527
 
 
-### İdman sorgusu İstanbul 2026-12-02 koşacakları s2
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=3&PageNumber=2
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=3&PageNumber=2 alınamadı: HTTP 502
-
 ### İdman sorgusu Şanlıurfa 2026-12-02 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=6
 - Boyut: 104716 karakter, 1 tablo
@@ -215,22 +250,17 @@ Galop: 177 · Koşu: 33
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=867486
 
 
-### İdman sorgusu Şanlıurfa 2026-12-02 koşacakları s2
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=6&PageNumber=2
+### İdman sorgusu at: KALEM KIRAN s1
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KALEM+KIRAN
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=02%2F12%2F2026&QueryParameter_SehirId=6&PageNumber=2 alınamadı: HTTP 502
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KALEM+KIRAN alınamadı: HTTP 504
 
-### İdman sorgusu idman tarihi 2026-12-01 s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=01%2F12%2F2026
+### İdman sorgusu at: AYAZ DEFNE s1
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=AYAZ+DEFNE
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=01%2F12%2F2026 alınamadı: HTTP 502
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=AYAZ+DEFNE alınamadı: HTTP 504
 
-### İdman sorgusu idman tarihi 2026-11-30 s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=30%2F11%2F2026
+### İdman sorgusu at: KIR PAPATYASI s1
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KIR+PAPATYASI
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=30%2F11%2F2026 alınamadı: HTTP 504
-
-### İdman sorgusu idman tarihi 2026-11-29 s1
-- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=29%2F11%2F2026
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=29%2F11%2F2026 alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_ATADI=KIR+PAPATYASI alınamadı: HTTP 504
