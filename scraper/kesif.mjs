@@ -26,13 +26,18 @@ async function dene(ad, url) {
   } finally { await bekle(1500); }
 }
 
-// Alternatif galop siteleri
-await dene("hipodromx-galop-bugun", "https://www.hipodromx.com/galop.aspx");
-await dene("hipodromx-galop-tarih", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0");
-await dene("hipodromx-galop-tarih-p1", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=1&Tur=0");
-await dene("hipodromx-program", "https://www.hipodromx.com/program.aspx");
-await dene("pegadrom-galoplar", "https://www.pegadrom.com/galoplar");
-await dene("idmanmerkezi", "https://idmanmerkezi.com/tr/hipodromx");
+// hipodromx: şehir (ComboId) ve ırk (Tur) filtreleri
+for (const [ad, url] of [
+  ["hx-ist-tur0", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=0"],
+  ["hx-ist-tur1", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=1"],
+  ["hx-ist-tur2", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=2"],
+  ["hx-ist-3011", "https://www.hipodromx.com/galop.aspx?Tarih=30.11.2026&ComboId=34&Tur=0"],
+  ["hx-adana", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0"],
+  ["hx-tum-ps", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0&PageSize=500"],
+]) {
+  const h = await dene(ad, url);
+  if (h) out.push("- Sayfa bilgisi: " + ((h.match(/Sayfa \d+-\d+ \(\d+ At\)/) || ["yok"])[0]) + " · satır: " + (h.match(/DXDataRow\d+"/g) || []).length);
+}
 fs.mkdirSync("scraper/debug", { recursive: true });
 fs.writeFileSync("scraper/debug/kesif.md", out.join("\n"));
 console.log(out.join("\n"));
