@@ -87,11 +87,13 @@
 
     // Puanlama grupları
     V.gruplar = new Map();
+    // Hem ırk bazında hem de ırk + hipodrom bazında gruplar (pistler arası hız farkını dengelemek için)
+    const ekleGrup = (k, v) => { if (!V.gruplar.has(k)) V.gruplar.set(k, []); V.gruplar.get(k).push(v); };
     for (const g of V.galoplar) {
       for (const m of Object.keys(g.dereceler)) {
-        const k = `${m}|${g.irk || "?"}`;
-        if (!V.gruplar.has(k)) V.gruplar.set(k, []);
-        V.gruplar.get(k).push(V.efektif(g, m));
+        const e = V.efektif(g, m);
+        ekleGrup(`${m}|${g.irk || "?"}`, e);
+        if (g.hipodrom) ekleGrup(`${m}|${g.irk || "?"}|${g.hipodrom}`, e);
       }
     }
     for (const l of V.gruplar.values()) l.sort((a, b) => a - b);
@@ -104,7 +106,8 @@
   V.puan = (g, m = g.mesafe) => {
     const anahtar = g.id + "|" + m;
     if (V._puanOnbellek.has(anahtar)) return V._puanOnbellek.get(anahtar);
-    const l = V.gruplar.get(`${m}|${g.irk || "?"}`);
+    const yerel = g.hipodrom && V.gruplar.get(`${m}|${g.irk || "?"}|${g.hipodrom}`);
+    const l = yerel && yerel.length >= 30 ? yerel : V.gruplar.get(`${m}|${g.irk || "?"}`);
     const e = V.efektif(g, m);
     let p = null;
     if (l && e != null) {
