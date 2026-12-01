@@ -90,10 +90,11 @@ export function sutunBul(basliklar, ...kaliplar) {
   return null;
 }
 
-export async function getir(url, { gecikmeMs = 1500, deneme = 3 } = {}) {
+export async function getir(url, { gecikmeMs = 1500, deneme = 3, zamanAsimiMs = 70000 } = {}) {
   for (let i = 1; i <= deneme; i++) {
     try {
       const r = await fetch(url, {
+        signal: AbortSignal.timeout(zamanAsimiMs),
         headers: {
           "User-Agent": "GalopMerkezi/1.0 (+https://github.com/; kisisel veri toplama)",
           "Accept-Language": "tr-TR,tr;q=0.9",

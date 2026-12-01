@@ -64,6 +64,7 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
       kosu.kosanlar.push({
         _idmanLink: hrefler.find((h) => /idman|galop/i.test(h)) || null,
         _atLink: hrefler.find((h) => /AtId|AtKosu/i.test(h)) || null,
+        tjkAtId: ((ham.join(" ").match(/QueryParameter_AtId=(\d+)/) || [])[1]) || null,
         no: parseInt(r[c.no], 10) || idx + 1,
         atId: atIdUret(ad),
         at: ad,
