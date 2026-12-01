@@ -204,10 +204,12 @@ const PROGRAM_GUNLERI = [];
 const TJK_IDMAN_BASLIKLARI = ["At Adı", "Irk", "Cins.", "Yaş", "1400m", "1200m", "1000m", "800m", "600m", "400m", "200m", "Durum", "İ. Tarihi", "İ. Hip.", "P.Dur", "Pist", "İ. Türü", "İ. Jokeyi", "Detay"];
 
 /** TJK İdman İstatistikleri veri uç noktası (sayfalı). params: { QueryParameter_tarih | QueryParameter_IDMANTARIH | QueryParameter_SehirId ... } */
+const BITIS = Date.now() + (Number(process.env.SURE_DK) || 35) * 60e3; // toplam süre sınırı
 async function tjkIdmanSorgu(params, etiket) {
   const sonuc = [];
+  if (Date.now() > BITIS) { console.log(`  ${etiket}: süre doldu, atlandı`); return sonuc; }
   const gorulen = new Set();
-  for (let sayfa = 1; sayfa <= 40; sayfa++) {
+  for (let sayfa = 1; sayfa <= 40 && Date.now() < BITIS; sayfa++) {
     const q = new URLSearchParams({ ...params, ...(sayfa > 1 ? { PageNumber: String(sayfa) } : {}) });
     const url = `https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?${q}`;
     let html;
@@ -392,18 +394,6 @@ async function main() {
       console.log(`→ ${k.ad}`);
       yeni.push(...(await kaynaktanTopla(k)));
     }
-    // TJK: son N günün tüm galopları (idman tarihine göre)
-    const tjk = CONFIG.kaynaklar.find((k) => k.tip === "tjk-idman" && k.aktif);
-    if (tjk) {
-      console.log(`→ ${tjk.ad}`);
-      const ilkCalisma = !fs.existsSync(VERI_JSON) || JSON.parse(fs.readFileSync(VERI_JSON, "utf8")).kaynak === "ornek";
-      const gun = ilkCalisma ? tjk.ilkCalismaGunSayisi || 21 : tjk.gunSayisi || 3;
-      for (let i = 0; i < gun; i++) {
-        const d = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
-        const [y, a, g] = d.split("-");
-        yeni.push(...(await tjkIdmanSorgu({ QueryParameter_IDMANTARIH: `${g}/${a}/${y}` }, `idman tarihi ${d}`)));
-      }
-    }
   }
 
   let yeniProgram = [];
@@ -420,6 +410,18 @@ async function main() {
         yeni.push(...(await tjkIdmanSorgu({ QueryParameter_tarih: pg.tarihStr, QueryParameter_SehirId: pg.id }, `${pg.ad} ${pg.tarih} koşacakları`)));
       }
       if (CONFIG.programlar?.atSayfalariniGez) yeni.push(...(await kosanlarinGaloplari(yeniProgram)));
+    }
+  }
+  // TJK: son N günün tüm galopları (idman tarihine göre)
+  const tjk = CONFIG.kaynaklar.find((k) => k.tip === "tjk-idman" && k.aktif);
+  if (tjk && dosyaIdx < 0 && pIdx < 0) {
+    console.log(`→ ${tjk.ad}`);
+    const ilkCalisma = !fs.existsSync(VERI_JSON) || JSON.parse(fs.readFileSync(VERI_JSON, "utf8")).kaynak === "ornek";
+    const gun = ilkCalisma ? tjk.ilkCalismaGunSayisi || 21 : tjk.gunSayisi || 3;
+    for (let i = 0; i < gun; i++) {
+      const d = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+      const [y, a, g] = d.split("-");
+      yeni.push(...(await tjkIdmanSorgu({ QueryParameter_IDMANTARIH: `${g}/${a}/${y}` }, `idman tarihi ${d}`)));
     }
   }
   for (const k of yeniProgram) { delete k._sehirId; for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; } }
