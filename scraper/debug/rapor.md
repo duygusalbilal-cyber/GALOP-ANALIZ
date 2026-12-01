@@ -1,8 +1,28 @@
 # Son çalışma raporu
 
-2026-12-01T21:52:31.145Z
+2026-12-01T22:08:02.154Z
 
-Galop: 82 · Koşu: 34
+Galop: 2973 · Koşu: 34
+
+### hipodromx örnek (Adana 2026-12-02)
+- URL: https://www.hipodromx.com/galop.aspx?Tarih=02.12.2026&ComboId=1&Tur=0
+- Boyut: 177669 karakter, 0 tablo
+- Örnek linkler:
+  - galop.aspx?Tarih=02.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=01.12.2026&Page=0&Tur=0
+  - galop.aspx?Tarih=30.11.2026&Page=0&Tur=0
+  - galop.aspx?Page=1
+  - galop.aspx?Page=2
+  - galop.aspx?Tarih=02.12.2026&ComboId=1&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=6&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=16&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=21&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=23&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=34&Tur=0
+  - galop.aspx?Tarih=02.12.2026&ComboId=35&Tur=0
+- Not: 0 galop
+
+hipodromx: 21 gün, 9 şehir, 335 istek, 0 hata, 2891 galop
 
 ### Gün sayfası 2026-12-02
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=02%2F12%2F2026
@@ -205,7 +225,7 @@ Galop: 82 · Koşu: 34
 ### İdman sorgusu İzmir 2026-12-03 koşacakları s1
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=03%2F12%2F2026&QueryParameter_SehirId=2
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=03%2F12%2F2026&QueryParameter_SehirId=2 alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=03%2F12%2F2026&QueryParameter_SehirId=2 alınamadı: HTTP 502
 
 ### İdman sorgusu Antalya 2026-12-03 koşacakları s1
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=03%2F12%2F2026&QueryParameter_SehirId=10
@@ -217,4 +237,4 @@ At galop geçmişi: 0 başarılı, 0 hatalı, 0 at
 ### İdman sorgusu idman tarihi 2026-12-02 s1
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=02%2F12%2F2026
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=02%2F12%2F2026 alınamadı: HTTP 504
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_IDMANTARIH=02%2F12%2F2026 alınamadı: fetch failed
