@@ -56,7 +56,7 @@
       </div>
       <div class="sag">
         <div class="derece">${GM.derece(t)}</div>
-        <div class="ek">${m}m · ${GM.kmh(m, t)} km/s ${son400 ? "<br>" + son400 : ""}</div>
+        <div class="ek">${m}m · ${GM.kmh(m, t)} km/sa ${son400 ? "<br>" + son400 : ""}</div>
         ${p != null ? `<div class="puan-cubuk" title="Galop puanı ${p}/100"><i style="width:${p}%"></i></div><div class="ek">puan ${p}</div>` : ""}
       </div>
     </div>`;
@@ -132,7 +132,7 @@
         <div class="istat"><div class="e">Galop</div><div class="d num">${liste.length}</div><div class="a">${atSay} farklı at</div></div>
         <div class="istat"><div class="e">En hızlı</div><div class="d num">${enHizli ? GM.derece(enHizli.t) : "—"}</div><div class="a">${enHizli ? GM.esc(enHizli.g.at) : "mesafe seçin"}</div></div>
         <div class="istat"><div class="e">Ortalama</div><div class="d num">${ort ? GM.derece(ort) : "—"}</div><div class="a">${F.mesafe ? F.mesafe + "m" : ""}</div></div>
-        <div class="istat"><div class="e">Hız</div><div class="d num">${enHizli ? GM.kmh(enHizli.m, enHizli.t) : "—"}</div><div class="a">km/s (en hızlı)</div></div>
+        <div class="istat"><div class="e">Hız</div><div class="d num">${enHizli ? GM.kmh(enHizli.m, enHizli.t) : "—"}</div><div class="a">km/sa (en hızlı)</div></div>
       </div>
 
       <div class="galop-liste">${liste.slice(0, goster).map(galopKart).join("") || '<div class="bos">Bu filtrelerle galop bulunamadı.</div>'}</div>
