@@ -17,8 +17,8 @@ async function dene(ad, url) {
     tab.slice(0, 4).forEach((t, i) => out.push(`- Tablo ${i + 1}: ${t.basliklar.join(" | ")} (${t.satirlar.length} satır)`, `  - ilk satır: ${JSON.stringify(t.satirlar[0]).slice(0, 400)}`));
     if (sekmeler.length) out.push("- Galop/İdman geçen metinler: " + sekmeler.join(" ‖ "));
     if (linkler.length) out.push("- Linkler:", ...linkler.map((l) => "  - " + l));
-    const i = html.search(/<table/i);
-    if (i >= 0) fs.writeFileSync(`scraper/debug/kesif-${ad.replace(/[^a-z0-9]+/gi, "_").slice(0, 30)}.html`, html.slice(Math.max(0, i - 3000), i + 25000));
+    fs.mkdirSync("scraper/debug/kesif", { recursive: true });
+    fs.writeFileSync(`scraper/debug/kesif/${ad.replace(/[^a-z0-9]+/gi, "_").slice(0, 40)}.html`, html.slice(0, 400000));
     out.push("");
     return html;
   } catch (e) {
