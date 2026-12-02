@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: galop-guncelleme
+  group: galop-ai
   cancel-in-progress: false
 jobs:
   yorum:
