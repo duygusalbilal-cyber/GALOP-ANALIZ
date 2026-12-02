@@ -75,16 +75,33 @@ Kurallar:
  "veriNotu": "verinin ne kadar yeterli olduğu ve eksikler"}
 gucluler en fazla 3, zayifYonler en fazla 2, surprizler en fazla 2 at içersin.`;
 
-let MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+let MODEL = process.env.GEMINI_MODEL || null;
+let ADAYLAR = [];
+/** Kullanılabilir modelleri listele; en yeni "flash" modelini öne al (eski modeller yeni kullanıcılara kapanabiliyor) */
 async function modelBul() {
   try {
-    const r = await fetch(`${API}/models?key=${ANAHTAR}`);
+    const r = await fetch(`${API}/models?key=${ANAHTAR}&pageSize=200`);
     const j = await r.json();
-    const l = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => m.name.replace(/^models\//, ""));
-    if (l.includes(MODEL)) return;
-    const flash = l.filter((n) => /flash/.test(n) && !/lite|image|tts|live|exp|preview/.test(n)).sort().reverse()[0] || l.find((n) => /flash/.test(n)) || l[0];
-    if (flash) { console.log(`Model ${MODEL} bulunamadı, ${flash} kullanılıyor.`); MODEL = flash; }
+    const surum = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+    const uygun = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => m.name.replace(/^models\//, ""))
+      .filter((n) => /^gemini-/.test(n) && !/image|tts|live|embedding|audio|robotics|computer/.test(n));
+    const puan = (n) => surum(n) * 10 + (/flash/.test(n) ? 3 : 0) + (/lite/.test(n) ? -1 : 0) + (/preview|exp/.test(n) ? -4 : 0);
+    ADAYLAR = uygun.sort((a, b) => puan(b) - puan(a));
   } catch (e) { console.warn("Model listesi alınamadı:", e.message); }
+  if (MODEL) ADAYLAR = [MODEL, ...ADAYLAR.filter((x) => x !== MODEL)];
+  if (!ADAYLAR.length) ADAYLAR = ["gemini-3.5-flash-lite"];
+  MODEL = ADAYLAR[0];
+  console.log("Model adayları:", ADAYLAR.slice(0, 5).join(", "));
+}
+/** Model "kullanılamıyor" hatası verirse önerilen ya da sıradaki modele geç */
+function modelDegistir(mesaj) {
+  const oneri = (String(mesaj).match(/use models\/([\w.-]+)/) || [])[1];
+  ADAYLAR = ADAYLAR.filter((x) => x !== MODEL);
+  if (oneri && !ADAYLAR.includes(oneri)) ADAYLAR.unshift(oneri);
+  else if (oneri) ADAYLAR = [oneri, ...ADAYLAR.filter((x) => x !== oneri)];
+  MODEL = ADAYLAR[0];
+  console.log("Model değiştirildi:", MODEL);
+  return !!MODEL;
 }
 
 async function uret(veri) {
@@ -92,13 +109,18 @@ async function uret(veri) {
     contents: [{ role: "user", parts: [{ text: TALIMAT + "\n\nVERİ:\n" + JSON.stringify(veri) }] }],
     generationConfig: { temperature: 0.3, responseMimeType: "application/json", maxOutputTokens: 1200 },
   };
+  let gecis = 0;
   for (let deneme = 1; deneme <= 3; deneme++) {
+    if (gecis++ > 8) break;
     const r = await fetch(`${API}/models/${MODEL}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ANAHTAR }, body: JSON.stringify(govde),
       signal: AbortSignal.timeout(60000),
     });
     if (r.status === 429 || r.status >= 500) { await bekle(15000 * deneme); continue; }
     const j = await r.json();
+    if ((r.status === 404 || r.status === 400) && /model/i.test(j.error?.message || "") && /not found|no longer available|not supported/i.test(j.error?.message || "")) {
+      if (modelDegistir(j.error.message)) { deneme--; continue; }
+    }
     if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ""}`.slice(0, 200));
     const metin = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
     const temiz = metin.replace(/^```(json)?|```$/g, "").trim();
