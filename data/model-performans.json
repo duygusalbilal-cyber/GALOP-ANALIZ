@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-02T21:52:44.595Z",
+ "olusturuldu": "2026-12-02T22:12:38.189Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -22,15 +22,15 @@
   "betaAgfsiz": 5
  },
  "sonuc": {
-  "n": 95,
-  "favoriKazandi": 0.358,
-  "favoriIlk3": 0.642,
-  "ilk3Isabet": 0.568,
-  "logOlabilirlik": -1.836,
-  "agfFavoriKazandi": 0.286,
+  "n": 102,
+  "favoriKazandi": 0.333,
+  "favoriIlk3": 0.618,
+  "ilk3Isabet": 0.565,
+  "logOlabilirlik": -1.885,
+  "agfFavoriKazandi": 0.265,
   "hipodrom": {
    "Şanlıurfa": {
-    "n": 10,
+    "n": 17,
     "fw": 4
    },
    "İstanbul": {
