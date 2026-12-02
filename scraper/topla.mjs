@@ -211,74 +211,49 @@ const SEHIR_KIMLIK = (() => {
 })();
 
 /** TJK günlük yarış sonuçları (şehir sayfaları hızlı yanıt veriyor) */
-async function sonuclariTopla(eski) {
-  const ilk = !(eski || []).length;
-  const gun = ilk ? 30 : 4;
+async function sonuclariTopla(eski, programlar) {
+  const ilk = (eski || []).length < 80; // geçmiş henüz birikmediyse 14 gün geriye git
+  const gun = ilk ? 14 : 3;
+  const mevcutGun = new Set((eski || []).map((k) => k.tarih + "|" + k.hipodrom));
   const sonuc = [];
   let istek = 0, hata = 0;
-  for (let i = ilk ? 1 : 0; i < gun && Date.now() < BITIS; i++) {
+  for (let i = 0; i < gun && Date.now() < BITIS; i++) {
     const iso = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
     const [y, a, g] = iso.split("-");
-    for (const [ad, id] of Object.entries(SEHIR_KIMLIK)) {
-      if (!TR_SEHIRLER.includes(ad)) continue;
-      const url = `https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=${id}&QueryParameter_Tarih=${g}%2F${a}%2F${y}&SehirAdi=${encodeURIComponent(ad)}&Era=today`;
+    // O gün yarışan şehirleri gün sayfasından bul (sonuç olmayan şehir sayfaları TJK'da zaman aşımına düşüyor)
+    let sehirler = [];
+    try {
+      const html = await getir(`https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=${g}%2F${a}%2F${y}`, { gecikmeMs: 500, zamanAsimiMs: 80000, deneme: 1 });
+      for (const m of html.matchAll(/href="([^"]*Info\/Sehir\/GunlukYarisSonuclari\?[^"]*)"/g)) {
+        const href = m[1].replace(/&amp;/g, "&");
+        const ad = decodeURIComponent(((href.match(/SehirAdi=([^&]+)/) || [])[1] || "").replace(/\+/g, " ")).trim();
+        const id = (href.match(/SehirId=(\d+)/) || [])[1];
+        if (TR_SEHIRLER.includes(ad) && id && !sehirler.some((x) => x.ad === ad)) { sehirler.push({ ad, id, href }); SEHIR_KIMLIK[ad] = id; }
+      }
+    } catch (e) {
+      // yedek: programda o gün olan şehirler
+      sehirler = [...new Set((programlar || []).filter((k) => k.tarih === iso).map((k) => k.hipodrom))].map((ad) => ({ ad, id: SEHIR_KIMLIK[ad] })).filter((x) => x.id);
+      if (hata++ < 3) raporla(`Sonuç gün sayfası hatası ${iso}`, "", null, e.message);
+    }
+    for (const sh of sehirler) {
+      if (i > 1 && mevcutGun.has(iso + "|" + sh.ad)) continue; // eski günler zaten kayıtlı
+      const url = sh.href ? "https://www.tjk.org" + sh.href : `https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=${sh.id}&QueryParameter_Tarih=${g}%2F${a}%2F${y}&SehirAdi=${encodeURIComponent(sh.ad)}&Era=today`;
       try {
-        const html = await getir(url, { gecikmeMs: 700, zamanAsimiMs: 30000, deneme: 2 });
+        const html = await getir(url, { gecikmeMs: 700, zamanAsimiMs: 40000, deneme: 1 });
         istek++;
-        const k = programAyristir(html, { tarih: iso, hipodrom: ad, atIdUret: slug })
-          .filter((x) => x.kosanlar.some((r) => r.sira));
+        const k = programAyristir(html, { tarih: iso, hipodrom: sh.ad, atIdUret: slug }).filter((x) => x.kosanlar.some((r) => r.sira));
         for (const x of k) {
           delete x._altiliBaslangic;
           for (const r of x.kosanlar) { delete r._idmanLink; delete r._atLink; delete r._idmHam; }
         }
-        if (k.length && sonuc.length === 0) raporla(`Sonuç örneği ${ad} ${iso}`, url, html, `${k.length} koşu`);
+        if (k.length && sonuc.length === 0) raporla(`Sonuç örneği ${sh.ad} ${iso}`, url, html, `${k.length} koşu`);
         sonuc.push(...k);
-      } catch (e) { hata++; if (hata <= 3) raporla(`Sonuç hatası ${ad} ${iso}`, url, null, e.message); }
+      } catch (e) { hata++; if (hata <= 4) raporla(`Sonuç hatası ${sh.ad} ${iso}`, url, null, e.message); }
     }
   }
   rapor.push(`Sonuçlar: ${gun} gün, ${istek} istek, ${hata} hata, ${sonuc.length} koşu\n`);
   console.log(`  sonuçlar: ${sonuc.length} koşu (${istek} istek, ${hata} hata)`);
   return sonuc;
-}
-const TJK_IDMAN_BASLIKLARI = ["At Adı", "Irk", "Cins.", "Yaş", "1400m", "1200m", "1000m", "800m", "600m", "400m", "200m", "Durum", "İ. Tarihi", "İ. Hip.", "P.Dur", "Pist", "İ. Türü", "İ. Jokeyi", "Detay"];
-
-/** TJK İdman İstatistikleri veri uç noktası (sayfalı). params: { QueryParameter_tarih | QueryParameter_IDMANTARIH | QueryParameter_SehirId ... } */
-const BITIS = Date.now() + (Number(process.env.SURE_DK) || 45) * 60e3; // toplam süre sınırı
-async function tjkIdmanSorgu(params, etiket, { tekSayfa = false, sessiz = false } = {}) {
-  const sonuc = [];
-  if (Date.now() > BITIS) { console.log(`  ${etiket}: süre doldu, atlandı`); return sonuc; }
-  const gorulen = new Set();
-  for (let sayfa = 1; sayfa <= 40 && Date.now() < BITIS; sayfa++) {
-    const q = new URLSearchParams({ ...params, ...(sayfa > 1 ? { PageNumber: String(sayfa) } : {}) });
-    const url = `https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?${q}`;
-    let html;
-    try { html = await getir(url, { gecikmeMs: 1200 }); }
-    catch (e) { if (!sessiz) raporla(`İdman sorgusu ${etiket} s${sayfa}`, url, null, e.message); break; }
-    let tablolar = tablolariAyristir(html);
-    if (!tablolar.length && /<tr/i.test(html)) {
-      // Veri uç noktası yalnızca satır döndürürse bilinen başlıkları ekle
-      tablolar = tablolariAyristir(`<table><tr>${TJK_IDMAN_BASLIKLARI.map((b) => `<th>${b}</th>`).join("")}</tr>${html}</table>`);
-    }
-    if (sayfa === 1 && !sessiz) raporla(`İdman sorgusu ${etiket}`, url, html);
-    let yeniAdet = 0;
-    for (const t of tablolar) {
-      for (const g of tablodanGaloplar(t, { ad: "TJK İdman İstatistikleri", ulke: "TR", tabanUrl: "https://www.tjk.org/TR/YarisSever/Info/" })) {
-        if (gorulen.has(g.id)) continue;
-        gorulen.add(g.id); sonuc.push(g); yeniAdet++;
-      }
-    }
-    if (!yeniAdet || tekSayfa) break; // sayfalama bitti veya desteklenmiyor
-  }
-  if (!sessiz) console.log(`  ${etiket}: ${sonuc.length} galop`);
-  return sonuc;
-}
-
-/** Listeyi en fazla 'adet' eş zamanlı işle */
-async function paralel(liste, adet, fn) {
-  let i = 0;
-  await Promise.all(Array.from({ length: Math.min(adet, liste.length) }, async () => {
-    while (i < liste.length) await fn(liste[i++]);
-  }));
 }
 
 /** hipodromx.com: her şehir (ComboId) ve gün için galoplar. Sayfa başına en çok 20 at gösterildiği için Tur 0/1/2 ayrı sorgulanır. */
@@ -549,7 +524,7 @@ async function main() {
   let yeniSonuc = [];
   if (dosyaIdx < 0 && pIdx < 0 && CONFIG.sonuclar?.aktif !== false) {
     console.log("→ Yarış sonuçları");
-    yeniSonuc = await sonuclariTopla(mevcutVeri().sonuclar);
+    yeniSonuc = await sonuclariTopla(mevcutVeri().sonuclar, [...yeniProgram, ...(mevcutVeri().kosular || [])]);
   }
   for (const k of yeniProgram) { delete k._sehirId; for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; delete r._idmHam; } }
   if (!KURU && dosyaIdx < 0) {
