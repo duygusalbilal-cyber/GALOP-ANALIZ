@@ -11,6 +11,7 @@
     atlar: { sayfa: "atlar", nav: "atlar" },
     at: { sayfa: "at", nav: "atlar" },
     veri: { sayfa: "veri", nav: "veri" },
+    istatistik: { sayfa: "istatistik", nav: "istatistik" },
   };
 
   GM.yonlendir = function () {
@@ -41,7 +42,12 @@
     oncekiHash = location.hash;
   });
 
+  const baglanti = () => { const b = document.getElementById("cevrimdisi"); if (b) b.classList.toggle("gizli", navigator.onLine !== false); };
+  window.addEventListener("online", () => { baglanti(); V.uzaktanGuncelle(true).then((g) => g && GM.yonlendir()); });
+  window.addEventListener("offline", baglanti);
+
   document.addEventListener("DOMContentLoaded", async () => {
+    baglanti();
     const ice = GM.depo.al("iceAktarilan", null);
     V.yukle(ice || window.GALOP_VERI);
     GM.yonlendir();

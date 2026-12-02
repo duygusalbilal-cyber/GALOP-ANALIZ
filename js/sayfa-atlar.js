@@ -111,6 +111,16 @@
     const kosu = a.sonrakiKosu ? V.kosular.find((k) => k.id === a.sonrakiKosu.kosuId) || a.sonrakiKosu : null;
     const h = kosu ? V.hazirlik(id, kosu) : V.hazirlik(id, { tarih: GM.gunEkle(ref, 3), mesafe: 1400 });
     const notlar = GM.depo.al("not_" + id, "");
+    // Gerçek yarış sonuçlarından geçmiş ve performans dağılımı
+    const gecmis = V.atSonuclari(id);
+    const grupla = (anahtar) => {
+      const m = new Map();
+      for (const x of gecmis) { const k = anahtar(x); if (!k) continue; const v = m.get(k) || { n: 0, w: 0, i3: 0 }; v.n++; if (x.sira === 1) v.w++; if (x.sira <= 3) v.i3++; m.set(k, v); }
+      return [...m].sort((a, b) => b[1].n - a[1].n);
+    };
+    const perfTablo = (baslik, l) => l.length ? `<div class="tablo-sar" style="margin-bottom:8px"><table class="t"><thead><tr><th>${baslik}</th><th>Yarış</th><th>1.</th><th>İlk 3</th><th>İlk 3 %</th></tr></thead><tbody>${l.map(([k, v]) => `<tr><td>${GM.esc(k)}</td><td class="n">${v.n}</td><td class="n">${v.w}</td><td class="n">${v.i3}</td><td class="n">%${Math.round((100 * v.i3) / v.n)}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const galopPist = (() => { const m = new Map(); for (const g of galoplar) { if (!g.pist) continue; const v = m.get(g.pist) || []; v.push(V.puan(g)); m.set(g.pist, v); } return [...m].map(([k, v]) => [k, v.filter((x) => x != null)]).filter(([, v]) => v.length); })();
+    const jokeyGalop = (() => { const m = new Map(); for (const g of galoplar) if (g.jokey) m.set(g.jokey, (m.get(g.jokey) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]).slice(0, 5); })();
     const mesafeler = Object.keys(enIyi).map(Number).sort((x, y) => x - y);
 
     // Grafik verisi
@@ -136,7 +146,7 @@
         <div class="bilgi-izgara">
           <div><span>Antrenör</span>${GM.esc(a.antrenor || "—")}</div>
           <div><span>Sahip</span>${GM.esc(a.sahip || "—")}</div>
-          <div><span>Baba</span>${GM.esc(a.baba || "—")}</div>
+          <div style="grid-column:span 2"><span>Orijin (Baba – Anne / Annenin babası)</span>${GM.esc(a.orijin || a.baba || "—")}</div>
           <div><span>Handikap puanı</span>${a.hp ?? "—"}</div>
           <div><span>Ana hipodrom</span>${GM.esc(a.hipodrom || "—")}</div>
           <div><span>Galop sayısı</span>${galoplar.length}</div>
@@ -164,6 +174,28 @@
       <h2>🧭 Hazırlık analizi ${kosu ? "" : '<small style="font-weight:400;color:var(--soluk)">(3 gün sonra 1400m varsayımıyla)</small>'}</h2>
       <div class="kart">${GM.hazirlikDetay(h)}
         <div class="satir" style="margin-top:10px"><a class="btn kucuk ikincil" href="#/idman" id="planla">📅 Bu at için idman planı</a></div></div>
+
+      <h2>🏁 Yarış geçmişi <small style="font-weight:400;color:var(--soluk)">(TJK sonuçları${V.istat?.ilk ? `, ${GM.kisaTarih(V.istat.ilk)}'den beri` : ""})</small></h2>
+      ${gecmis.length ? `
+      <div class="izgara k4" style="margin-bottom:10px">
+        <div class="istat"><div class="e">Yarış</div><div class="d">${gecmis.length}</div></div>
+        <div class="istat"><div class="e">Birincilik</div><div class="d">${gecmis.filter((x) => x.sira === 1).length}</div></div>
+        <div class="istat"><div class="e">İlk 3</div><div class="d">${gecmis.filter((x) => x.sira <= 3).length}</div></div>
+        <div class="istat"><div class="e">Son 5 ort. sıra</div><div class="d">${(gecmis.slice(0, 5).reduce((t, x) => t + x.sira, 0) / Math.min(5, gecmis.length)).toFixed(1)}</div></div>
+      </div>
+      <div class="tablo-sar"><table class="t"><thead><tr><th>Tarih</th><th>Hipodrom</th><th>Koşu</th><th>Mesafe</th><th>Sıra</th><th>Derece</th><th>Jokey</th><th>Kilo</th><th>Gny</th></tr></thead><tbody>
+        ${gecmis.slice(0, 10).map((x) => `<tr class="${x.sira === 1 ? "en-iyi" : ""}"><td>${GM.kisaTarih(x.tarih)}</td><td>${GM.esc(x.hipodrom)}</td><td>${x.no}. <small>${GM.esc(x.cins || "")}</small></td><td>${x.mesafe || "—"}m ${GM.esc(x.pist || "")}</td><td class="n"><b>${x.sira}</b>/${x.n}</td><td class="num">${GM.esc(x.derece || "—")}</td><td>${GM.esc(x.jokey || "")}</td><td class="n">${x.kilo ?? ""}</td><td class="n">${x.gny ?? ""}</td></tr>`).join("")}
+      </tbody></table></div>
+      <h3>Performans dağılımı</h3>
+      ${perfTablo("Pist", grupla((x) => x.pist))}${perfTablo("Mesafe", grupla((x) => x.mesafe && `${Math.round(x.mesafe / 200) * 200}m civarı`))}${perfTablo("Hipodrom", grupla((x) => x.hipodrom))}${perfTablo("Jokey", grupla((x) => x.jokey))}` :
+      `<div class="bilgi-not">Kayıtlı yarış sonucu yok. ${a.sonrakiKosu ? "" : ""}Sonuçlar TJK'dan her gün toplanır; geçmiş zamanla birikir. Programdaki "son 6" bilgisi: <b class="num">${GM.esc((V.kosular.flatMap((k) => k.kosanlar).find((r) => r.atId === id) || {}).son6 || "—")}</b></div>`}
+
+      <h2>🏃 İdman özeti</h2>
+      <div class="izgara k3">
+        <div class="istat"><div class="e">İdman puanı</div><div class="d">${form ?? "—"}</div><div class="a">son 30 günün en iyi 2 galobu</div></div>
+        <div class="istat"><div class="e">Pistlere göre galop puanı</div><div class="a" style="margin-top:6px">${galopPist.map(([k, v]) => `${GM.esc(k)}: <b>${Math.round(v.reduce((t, x) => t + x, 0) / v.length)}</b> (${v.length})`).join(" · ") || "—"}</div></div>
+        <div class="istat"><div class="e">Galopta jokeyler</div><div class="a" style="margin-top:6px">${jokeyGalop.map(([j, n]) => `${GM.esc(j)} (${n})`).join(", ") || "—"}</div></div>
+      </div>
 
       <h2>📋 Galop geçmişi</h2>
       <div class="tablo-sar"><table class="t"><thead><tr><th>Tarih</th><th>Hipodrom</th><th>Pist</th><th>Tür</th>${GM.MESAFELER.map((m) => `<th>${m}</th>`).join("")}<th>Durum</th><th>Jokey</th><th>Puan</th></tr></thead>

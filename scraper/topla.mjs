@@ -202,6 +202,44 @@ function ornekKaydet(ad, html) {
 }
 
 const PROGRAM_GUNLERI = [];
+// TJK şehir kimlikleri (program sayfalarından öğrenilenler data/sehirler.json'a kaydedilir)
+const SEHIR_DOSYA = path.join(KOK, "data", "sehirler.json");
+const SEHIR_KIMLIK = (() => {
+  const v = { Adana: "1", "İzmir": "2", "İstanbul": "3", Bursa: "4", Ankara: "5", "Şanlıurfa": "6", "Elazığ": "7", "Diyarbakır": "8", Kocaeli: "9", Antalya: "10" };
+  try { Object.assign(v, JSON.parse(fs.readFileSync(SEHIR_DOSYA, "utf8"))); } catch {}
+  return v;
+})();
+
+/** TJK günlük yarış sonuçları (şehir sayfaları hızlı yanıt veriyor) */
+async function sonuclariTopla(eski) {
+  const ilk = !(eski || []).length;
+  const gun = ilk ? 30 : 4;
+  const sonuc = [];
+  let istek = 0, hata = 0;
+  for (let i = ilk ? 1 : 0; i < gun && Date.now() < BITIS; i++) {
+    const iso = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+    const [y, a, g] = iso.split("-");
+    for (const [ad, id] of Object.entries(SEHIR_KIMLIK)) {
+      if (!TR_SEHIRLER.includes(ad)) continue;
+      const url = `https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=${id}&QueryParameter_Tarih=${g}%2F${a}%2F${y}&SehirAdi=${encodeURIComponent(ad)}&Era=today`;
+      try {
+        const html = await getir(url, { gecikmeMs: 700, zamanAsimiMs: 30000, deneme: 2 });
+        istek++;
+        const k = programAyristir(html, { tarih: iso, hipodrom: ad, atIdUret: slug })
+          .filter((x) => x.kosanlar.some((r) => r.sira));
+        for (const x of k) {
+          delete x._altiliBaslangic;
+          for (const r of x.kosanlar) { delete r._idmanLink; delete r._atLink; delete r._idmHam; }
+        }
+        if (k.length && sonuc.length === 0) raporla(`Sonuç örneği ${ad} ${iso}`, url, html, `${k.length} koşu`);
+        sonuc.push(...k);
+      } catch (e) { hata++; if (hata <= 3) raporla(`Sonuç hatası ${ad} ${iso}`, url, null, e.message); }
+    }
+  }
+  rapor.push(`Sonuçlar: ${gun} gün, ${istek} istek, ${hata} hata, ${sonuc.length} koşu\n`);
+  console.log(`  sonuçlar: ${sonuc.length} koşu (${istek} istek, ${hata} hata)`);
+  return sonuc;
+}
 const TJK_IDMAN_BASLIKLARI = ["At Adı", "Irk", "Cins.", "Yaş", "1400m", "1200m", "1000m", "800m", "600m", "400m", "200m", "Durum", "İ. Tarihi", "İ. Hip.", "P.Dur", "Pist", "İ. Türü", "İ. Jokeyi", "Detay"];
 
 /** TJK İdman İstatistikleri veri uç noktası (sayfalı). params: { QueryParameter_tarih | QueryParameter_IDMANTARIH | QueryParameter_SehirId ... } */
@@ -310,6 +348,7 @@ async function programlariTopla() {
         if (TR_SEHIRLER.includes(ad) && !bulunan.has(ad)) bulunan.set(ad, { id, href });
       }
       sehirler = [...bulunan].map(([ad, x]) => ({ ad, id: x.id, href: x.href }));
+      for (const x of sehirler) SEHIR_KIMLIK[x.ad] = x.id;
       console.log(`  ${iso}: ${sehirler.map((s) => s.ad).join(", ") || "şehir bulunamadı"}`);
     } catch (e) {
       raporla(`Gün sayfası ${iso}`, gunUrl, null, e.message);
@@ -384,6 +423,8 @@ function programBirlestir(eski, yeni, atlar) {
       const a = atMap.get(r.atId) || { id: r.atId, ad: r.at, ulke: "TR" };
       a.irk ??= k.irk;
       if (r.hp) a.hp = r.hp;
+      for (const f of ["antrenor", "sahip", "orijin", "yas"]) if (r[f]) a[f] = r[f];
+      if (r.tjkAtId) a.tjkAtId = r.tjkAtId;
       a.sonrakiKosu = { kosuId: k.id, tarih: k.tarih, hipodrom: k.hipodrom, mesafe: k.mesafe, pist: k.pist, no: k.no };
       atMap.set(a.id, a);
     }
@@ -505,15 +546,20 @@ async function main() {
       yeni.push(...(await tjkIdmanSorgu({ QueryParameter_IDMANTARIH: `${g}/${a}/${y}` }, `idman tarihi ${d}`)));
     }
   }
+  let yeniSonuc = [];
+  if (dosyaIdx < 0 && pIdx < 0 && CONFIG.sonuclar?.aktif !== false) {
+    console.log("→ Yarış sonuçları");
+    yeniSonuc = await sonuclariTopla(mevcutVeri().sonuclar);
+  }
   for (const k of yeniProgram) { delete k._sehirId; for (const r of k.kosanlar) { delete r._idmanLink; delete r._atLink; delete r._idmHam; } }
   if (!KURU && dosyaIdx < 0) {
     try {
       fs.mkdirSync(DEBUG_DIR, { recursive: true });
-      fs.writeFileSync(path.join(DEBUG_DIR, "rapor.md"), `# Son çalışma raporu\n\n${new Date().toISOString()}\n\nGalop: ${yeni.length} · Koşu: ${yeniProgram.length}\n\n${rapor.join("\n")}`);
+      fs.writeFileSync(path.join(DEBUG_DIR, "rapor.md"), `# Son çalışma raporu\n\n${new Date().toISOString()}\n\nGalop: ${yeni.length} · Koşu: ${yeniProgram.length} · Sonuç: ${yeniSonuc.length}\n\n${rapor.join("\n")}`);
     } catch {}
   }
 
-  if (!yeni.length && !yeniProgram.length) {
+  if (!yeni.length && !yeniProgram.length && !yeniSonuc.length) {
     console.error("Hiç galop/program bulunamadı. Mevcut veri korunuyor. (Sitenin yapısı değişmiş veya erişim engellenmiş olabilir.)");
     process.exitCode = 1;
     return;
@@ -522,14 +568,28 @@ async function main() {
   const eski = mevcutVeri();
   const { galoplar, atlar: atlar0, eklenen } = birlestir(eski, yeni);
   const { kosular, atlar } = programBirlestir(eski.kosular, yeniProgram, atlar0);
+  // Sonuçları birleştir (180 gün sakla) ve atlara geçmiş bilgileri işle
+  const sonMap = new Map((eski.sonuclar || []).map((k) => [k.id, k]));
+  for (const k of yeniSonuc) sonMap.set(k.id, k);
+  const sinir180 = GM_gunEkle(tarihFormat(new Date(), true), -180);
+  const sonuclar = [...sonMap.values()].filter((k) => k.tarih >= sinir180).sort((a, b) => (b.tarih + b.hipodrom + String(b.no).padStart(2, "0")).localeCompare(a.tarih + a.hipodrom + String(a.no).padStart(2, "0")));
+  const atIdx = new Map(atlar.map((a) => [a.id, a]));
+  for (const k of sonuclar) for (const r of k.kosanlar) {
+    const a = atIdx.get(r.atId) || { id: r.atId, ad: r.at, ulke: "TR" };
+    a.irk ??= k.irk;
+    for (const f of ["antrenor", "sahip", "orijin"]) if (r[f] && !a[f]) a[f] = r[f];
+    if (!atIdx.has(a.id)) { atIdx.set(a.id, a); atlar.push(a); }
+  }
+  try { fs.writeFileSync(SEHIR_DOSYA, JSON.stringify(SEHIR_KIMLIK, null, 1)); } catch {}
   const veri = {
-    surum: 2,
+    surum: 3,
     guncelleme: new Date().toISOString(),
     kaynak: "canli",
     kaynakAciklama: CONFIG.kaynaklar.filter((k) => k.aktif).map((k) => k.ad).join(", "),
     atlar,
     galoplar,
     kosular,
+    sonuclar,
   };
   console.log(`Toplam ${galoplar.length} galop (${eklenen} yeni), ${atlar.length} at, ${kosular.length} koşu.`);
   if (KURU) {

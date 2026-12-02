@@ -35,6 +35,15 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
       st: sutunBul(b, /^st$/i, /start/i),
       yas: sutunBul(b, /^yaş|^yas/i),
       idm: sutunBul(b, /^idm/i),
+      // sonuç sayfası ve programda bulunabilen ek sütunlar
+      sira: sutunBul(b, /^s$/i, /^sıra$|^sira$/i),
+      derece: sutunBul(b, /^derece$/i),
+      gny: sutunBul(b, /^gny$/i),
+      agf: sutunBul(b, /^agf/i),
+      fark: sutunBul(b, /^fark$/i),
+      antrenor: sutunBul(b, /antren/i),
+      sahip: sutunBul(b, /^sahip/i),
+      orijin: sutunBul(b, /orijin/i),
     };
     if (!c.at) continue;
     gorulen.add(no);
@@ -56,7 +65,9 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
       // At adının yanındaki ekleri (KG, DB, SK gibi takılar) temizle
       const ham = t.hamlar?.[idx] || [];
       const hucre = (kolon) => ham[b.indexOf(kolon)];
-      let ad = trUpper(anaMetin(hucre(c.at)) || r[c.at]).replace(/\s*\(.*?\)\s*/g, " ").trim();
+      const adHam = trUpper(anaMetin(hucre(c.at)) || r[c.at]);
+      const parantezNo = (String(r[c.at] || "").match(/\((\d{1,2})\)/) || [])[1];
+      let ad = adHam.replace(/\s*\(.*?\)\s*/g, " ").trim();
       // Takı kısaltmaları ve açıklamaları (KG, DB, SK... "…İFADE EDER.") kaldır
       ad = temizAtAdi(ad);
       if (!ad) return;
@@ -65,7 +76,7 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
         _idmanLink: hrefler.find((h) => /idman|galop/i.test(h)) || null,
         _atLink: hrefler.find((h) => /AtId|AtKosu/i.test(h)) || null,
         tjkAtId: ((ham.join(" ").match(/QueryParameter_AtId=(\d+)/) || [])[1]) || null,
-        no: parseInt(r[c.no], 10) || idx + 1,
+        no: parseInt(r[c.no], 10) || parseInt(parantezNo, 10) || idx + 1,
         atId: atIdUret(ad),
         at: ad,
         jokey: (anaMetin(hucre(c.jokey)) || r[c.jokey] || "").replace(/\s*AP\s*Apranti.*$/i, "").replace(/\s+AP$/i, "").trim() || null,
@@ -74,6 +85,15 @@ export function programAyristir(html, { tarih, hipodrom, atIdUret }) {
         hp: parseInt(r[c.hp], 10) || null,
         son6: (r[c.son6] || "").replace(/\s/g, ""),
         start: parseInt(r[c.st], 10) || null,
+        ...(c.yas && r[c.yas] ? { yas: parseInt(r[c.yas], 10) || null, yasHam: r[c.yas] } : {}),
+        ...(c.antrenor && r[c.antrenor] ? { antrenor: anaMetin(hucre(c.antrenor)) || r[c.antrenor] } : {}),
+        ...(c.sahip && r[c.sahip] ? { sahip: anaMetin(hucre(c.sahip)) || r[c.sahip] } : {}),
+        ...(c.orijin && r[c.orijin] ? { orijin: r[c.orijin] } : {}),
+        ...(c.sira ? { sira: parseInt(r[c.sira], 10) || null } : {}),
+        ...(c.derece && r[c.derece] ? { derece: r[c.derece] } : {}),
+        ...(c.gny && r[c.gny] ? { gny: parseFloat(String(r[c.gny]).replace(",", ".")) || null } : {}),
+        ...(c.agf && r[c.agf] ? { agf: r[c.agf] } : {}),
+        ...(c.fark && r[c.fark] ? { fark: r[c.fark] } : {}),
       });
     });
     if (kosu.kosanlar.length) kosular.push(kosu);

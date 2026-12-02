@@ -4,6 +4,8 @@ on:
   schedule:
     # Her gün 04:17 UTC (07:17 Türkiye) ve 13:17 UTC (16:17 Türkiye, öğleden sonraki galoplar için)
     - cron: "17 4 * * *"
+    - cron: "47 7 * * *"
+    - cron: "17 10 * * *"
     - cron: "17 13 * * *"
   workflow_dispatch: {} # Actions sekmesinden elle çalıştırma
   push:
@@ -32,6 +34,12 @@ jobs:
 
       - name: Galopları ve yarış programlarını topla
         run: node scraper/topla.mjs
+        continue-on-error: true
+
+      - name: Başlamamış koşular için tahminleri kaydet (değiştirilmez)
+        run: node scraper/tahmin-kaydet.mjs
+        env:
+          TZ: Europe/Istanbul
         continue-on-error: true
 
       - name: Değişiklik varsa kaydet

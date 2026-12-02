@@ -271,3 +271,49 @@ details.acilir > div { padding-bottom: 12px; font-size: 14px; }
 .toast.goster { opacity: 1; }
 .gizli { display: none !important; }
 .mt0 { margin-top: 0; }
+
+/* Analiz kategorileri */
+.kategori-liste { display: grid; gap: 6px; margin-bottom: 10px; }
+@media (min-width: 760px) { .kategori-liste { grid-template-columns: 1fr 1fr; } }
+.kategori { border: 1px solid var(--cizgi); border-radius: 10px; padding: 8px 10px; background: var(--bg); min-width: 0; }
+.kat-ust { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.kat-ust a { text-decoration: none; }
+.kat-neden { font-size: 12.5px; color: var(--soluk); margin-top: 3px; }
+
+/* Taşma ve geçiş iyileştirmeleri */
+code { overflow-wrap: anywhere; word-break: break-word; }
+main, .kart, .istat { min-width: 0; }
+#icerik > * { animation: gm-gir .18s ease-out both; }
+@keyframes gm-gir { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #icerik > * { animation: none; } }
+.cevrimdisi { position: fixed; top: 0; left: 0; right: 0; z-index: 60; background: var(--kirmizi); color: #fff; text-align: center; font-size: 13px; padding: calc(6px + var(--safe-t)) 10px 6px; }
+.yukleniyor { display: grid; place-items: center; padding: 60px 10px; color: var(--soluk); gap: 10px; }
+.yukleniyor::before { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--cizgi); border-top-color: var(--altin); animation: gm-don .8s linear infinite; }
+@keyframes gm-don { to { transform: rotate(360deg); } }
+.ust-ayar + .ust-ayar { margin-left: -4px; }
+@media (min-width: 900px) {
+  .alt-nav { max-width: 620px; left: 50%; transform: translateX(-50%); border-radius: 18px 18px 0 0; border: 1px solid var(--cizgi); }
+  main { padding: 20px 24px; }
+}
+.alt-nav a { position: relative; transition: color .15s; }
+.alt-nav a.aktif::after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--altin); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Galop karşılaştırma çubukları */
+.kars { display: grid; gap: 14px; }
+@media (min-width: 760px) { .kars { grid-template-columns: 1fr 1fr; } }
+.kars-blok h4 { margin: 0 0 6px; font-size: 13px; color: var(--soluk); }
+.kars-satir { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr 3.6em; gap: 8px; align-items: center; font-size: 12.5px; padding: 2px 0; }
+.kars-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kars-cubuk { height: 8px; background: var(--cizgi); border-radius: 4px; overflow: hidden; }
+.kars-cubuk i { display: block; height: 100%; background: linear-gradient(90deg, var(--yesil-500), var(--altin)); border-radius: 4px; }
+.kars-d { text-align: right; }
+
+@media (max-width: 430px) {
+  .logo small { display: none; }
+  .logo b { font-size: 16px; }
+  .logo-ikon { width: 32px; height: 32px; font-size: 18px; }
+  .ust-sag { font-size: 10.5px; }
+  .ust-ayar { width: 36px; height: 36px; flex-basis: 36px; font-size: 19px; }
+  .ust-ic { gap: 8px; }
+}

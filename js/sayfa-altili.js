@@ -1,7 +1,14 @@
 /* Altılı Ganyan kupon oluşturucu */
 (function (GM) {
   const V = GM.V;
-  let S = { gun: null, butce: 500, birim: 1, strateji: "dengeli", sabit: {}, ...GM.depo.al("altiliAyar", {}) };
+  let S = { gun: null, butce: 500, birim: 1, misli: 1, mod: "orta", sabit: {}, ...GM.depo.al("altiliAyar", {}) };
+  // Kupon modları: en çok kaç kolon ve hangi seçim stratejisi
+  const MODLAR = {
+    dar: { ad: "Dar", acik: "En güçlü adaylar, ekonomik", maxKolon: 24, strateji: "banko" },
+    orta: { ad: "Orta", acik: "Güçlüler + mantıklı sürprizler", maxKolon: 144, strateji: "dengeli" },
+    genis: { ad: "Geniş", acik: "Daha fazla at, kapsamlı", maxKolon: 960, strateji: "genis" },
+    elle: { ad: "Kendi seçimim", acik: "Atları tek tek siz seçin", maxKolon: Infinity, strateji: null },
+  };
   S.sabit = {};
 
   function gunler() {
@@ -40,6 +47,25 @@
       }).join("")}</tbody></table></div>`;
   }
 
+  /** Kayıtlı kuponu sonuçlarla karşılaştır: her ayakta kazanan seçilenler arasında mı? */
+  function kuponSonucu(k) {
+    let tutan = 0, biten = 0;
+    k.ayaklar.forEach((a) => {
+      const sonuc = (V.sonuclar || []).find((x) => x.tarih === k.tarih && x.hipodrom === k.hipodrom && x.no === a.kosuNo);
+      const kazanan = sonuc && sonuc.kosanlar.find((r) => r.sira === 1);
+      if (kazanan) { biten++; if (a.secim.includes(kazanan.no)) tutan++; }
+    });
+    return { tutan, biten };
+  }
+  function kuponSatiri(k) {
+    const r = kuponSonucu(k);
+    return `<div class="kontrol"><div style="flex:1;min-width:0"><b>${GM.esc(k.hipodrom)} · ${GM.tarih(k.tarih)}</b> <span class="rozet">${GM.esc(k.mod)}</span>
+      <small class="num">${k.ayaklar.map((a) => a.secim.join("-")).join(" / ")}</small>
+      <small>${k.kolon} kolon · ${Number(k.tutar).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL · kaydedildi ${new Date(k.kaydedildi).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</small>
+      <small>${r.biten ? `Sonuç: <b>${r.tutan}/${r.biten}</b> biten ayak tuttu${r.biten === 6 && r.tutan === 6 ? " 🎉" : ""}` : "Sonuçlar henüz yok"}</small></div>
+      <button class="btn kucuk ikincil" data-sil="${k.id}" aria-label="Kuponu sil">🗑</button></div>`;
+  }
+
   function nedenMetni(s) {
     const iyi = s.hazirlik.kontroller.filter((k) => k.durum === "ok").slice(0, 2).map((k) => k.baslik.toLowerCase());
     const kotu = s.hazirlik.kontroller.filter((k) => k.durum === "kotu").slice(0, 1).map((k) => k.baslik.toLowerCase());
@@ -63,7 +89,22 @@
     const ayakKosulari = gun.kosular.filter((k) => k.altiliAyak).sort((a, b) => a.altiliAyak - b.altiliAyak);
     const digerKosular = gun.kosular.filter((k) => !k.altiliAyak);
     const ayaklar = ayakKosulari.map((k) => ({ kosu: k, satirlar: V.kosuAnalizi(k) }));
-    const kupon = ayaklar.length ? V.kuponOlustur(ayaklar, { butce: S.butce, birimFiyat: S.birim, strateji: S.strateji, sabit: S.sabit }) : null;
+    if (!MODLAR[S.mod]) S.mod = "orta";
+    const M = MODLAR[S.mod];
+    const kolonFiyat = S.birim * S.misli;
+    let kupon = null;
+    if (ayaklar.length) {
+      if (S.mod === "elle") {
+        const secim = ayaklar.map((_, i) => (S.sabit[i] || []).slice());
+        const kapsamaA = ayaklar.map((a, i) => a.satirlar.filter((x) => secim[i].includes(x.no)).reduce((t, x) => t + x.olasilik, 0));
+        const kolon = secim.reduce((m, x) => m * x.length, 1);
+        kupon = { secim, kombinasyon: kolon, tutar: kolon * kolonFiyat, kapsama: kapsamaA.reduce((p, x) => p * x, 1), ayakKapsama: kapsamaA };
+      } else {
+        const butce = Math.min(S.butce, M.maxKolon * kolonFiyat);
+        kupon = V.kuponOlustur(ayaklar, { butce, birimFiyat: kolonFiyat, strateji: M.strateji, sabit: S.sabit });
+      }
+    }
+    const kuponListesi = GM.depo.al("kuponlar", []);
 
     const kuponMetni = kupon ? ayaklar.map((a, i) => `${i + 1}. Ayak (${a.kosu.no}. koşu): ${kupon.secim[i].slice().sort((x, y) => x - y).join(", ")}${kupon.secim[i].length === 1 ? " (BANKO)" : ""}`).join("\n") : "";
     const tumSatirlar = ayaklar.flatMap((a) => a.satirlar);
@@ -79,26 +120,37 @@
 
       <div class="kart" style="margin-top:12px">
         <div class="filtre-panel">
-          <label class="alan">Bütçe (TL)<input type="number" id="butce" min="1" step="10" value="${S.butce}"></label>
-          <label class="alan">Birim fiyat (TL)<input type="number" id="birim" min="0.01" step="0.05" value="${S.birim}"></label>
-          <label class="alan">Strateji<select id="strateji">${GM.secenekler([["banko", "Banko ağırlıklı (dar)"], ["dengeli", "Dengeli"], ["genis", "Geniş (sürpriz avcısı)"]], S.strateji)}</select></label>
-          <label class="alan">&nbsp;<button class="btn ikincil" id="otomatik">↺ Otomatik seçime dön</button></label>
+          <label class="alan">Bütçe (TL)<input type="number" id="butce" min="1" step="10" value="${S.butce}" inputmode="decimal"></label>
+          <label class="alan">Birim fiyat (TL)<input type="number" id="birim" min="0.01" step="0.05" value="${S.birim}" inputmode="decimal"></label>
+          <label class="alan">Misli<input type="number" id="misli" min="1" step="1" value="${S.misli}" inputmode="numeric"></label>
+          <label class="alan">&nbsp;<button class="btn ikincil" id="otomatik">↺ Seçimleri sıfırla</button></label>
         </div>
-        <p class="alt-baslik" style="margin:8px 0 0">Birim fiyatı güncel TJK/bayi fiyatına göre girin. Bir satıra dokunarak o ayaktaki seçimi elle değiştirebilirsiniz.</p>
+        <div class="cipler" id="modCip" style="margin-top:10px">${Object.entries(MODLAR).map(([k, m]) => `<button class="cip ${S.mod === k ? "aktif" : ""}" data-mod="${k}" title="${GM.esc(m.acik)}">${GM.esc(m.ad)}${m.maxKolon !== Infinity ? ` <small>≤${m.maxKolon}</small>` : ""}</button>`).join("")}</div>
+        <p class="alt-baslik" style="margin:8px 0 0">${GM.esc(M.acik)}. Kolon fiyatı = birim fiyat × misli. Birim fiyatı güncel TJK/bayi fiyatına göre girin. Tablolarda bir satıra dokunarak o ayaktaki seçimi değiştirebilirsiniz.</p>
       </div>
 
       ${kupon ? `
       <div class="kart" style="border:2px solid var(--altin)">
         <div class="satir" style="justify-content:space-between">
           <div><b style="font-size:17px">🎫 ${GM.esc(gun.hipodrom)} Altılı Kuponu</b><div class="alt-baslik mt0" style="margin:0">${GM.tarih(gun.tarih)}</div></div>
-          <div style="text-align:right"><div class="derece num" style="font-size:22px;font-weight:800">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><small>${kupon.kombinasyon} kombinasyon</small></div>
+          <div style="text-align:right"><div class="derece num" style="font-size:22px;font-weight:800">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><small>${GM.esc(M.ad)} kupon</small></div>
         </div>
+        <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="istat"><div class="e">Kolon</div><div class="d num">${kupon.kombinasyon.toLocaleString("tr-TR")}</div><div class="a">${kupon.secim.map((x) => x.length).join(" × ")}</div></div>
+          <div class="istat"><div class="e">Kolon başına</div><div class="d num">${kolonFiyat.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">${S.birim} TL × ${S.misli} misli</div></div>
+          <div class="istat"><div class="e">Toplam</div><div class="d num">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">bütçe ${S.butce} TL</div></div>
+        </div>
+        ${kupon.kombinasyon === 0 ? '<div class="bilgi-not">Her ayaktan en az bir at seçin (tablodaki satıra dokunun).</div>' : ""}
         <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(${ayaklar.length > 3 ? 3 : ayaklar.length},1fr)">
           ${ayaklar.map((a, i) => `<div class="istat"><div class="e">${i + 1}. Ayak · ${a.kosu.no}. koşu</div><div class="d num" style="font-size:18px">${kupon.secim[i].slice().sort((x, y) => x - y).join("-")}</div><div class="a">${kupon.secim[i].length === 1 ? "BANKO · " : ""}kapsama %${(kupon.ayakKapsama[i] * 100).toFixed(0)}</div></div>`).join("")}
         </div>
         <p style="margin:10px 0 6px;font-size:13px">Model kapsama olasılığı: <b>%${(kupon.kapsama * 100).toFixed(2)}</b> <small style="color:var(--soluk)">(6 ayağın hepsini tutturma ihtimali — modelin tahmini)</small></p>
-        <div class="satir"><button class="btn altin" id="kopyala">📋 Kuponu kopyala</button>${navigator.share ? '<button class="btn ikincil" id="paylas">📤 Paylaş</button>' : ""}</div>
+        <div class="satir"><button class="btn altin" id="kopyala">📋 Kuponu kopyala</button><button class="btn" id="kuponKaydet" ${kupon.kombinasyon ? "" : "disabled"}>💾 Kaydet</button>${navigator.share ? '<button class="btn ikincil" id="paylas">📤 Paylaş</button>' : ""}</div>
       </div>` : '<div class="bos">Bu gün için altılı ayakları tanımlı değil.</div>'}
+
+      <details class="acilir" ><summary>💾 Kayıtlı kuponlarım (${kuponListesi.length})</summary><div>
+        ${kuponListesi.length ? kuponListesi.slice().reverse().map((k) => kuponSatiri(k)).join("") : '<div class="alt-baslik">Henüz kaydedilmiş kupon yok.</div>'}
+      </div></details>
 
       <h2>⭐ Günün en hazır atları</h2>
       <div class="kart">${yildizlar.map((s) => `<div class="kontrol"><div style="flex:0 0 46px">${GM.skorHalka(s.hazirlik.skor).replace('class="skor-halka"', 'class="skor-halka" style="width:44px;height:44px;flex-basis:44px"')}</div><div>${nedenMetni(s)}<small>${ayaklar.findIndex((a) => a.satirlar.includes(s)) + 1}. ayak · No ${s.no} · model olasılık %${(s.olasilik * 100).toFixed(0)}</small></div></div>`).join("")}</div>
@@ -121,12 +173,27 @@
       </div>`;
 
     el.querySelectorAll("[data-analiz]").forEach((a) => (a.onclick = () => { const x = GM.depo.al("analizAyar", {}); x.gun = S.gun; GM.depo.yaz("analizAyar", x); }));
-    const kaydet = () => GM.depo.yaz("altiliAyar", { gun: S.gun, butce: S.butce, birim: S.birim, strateji: S.strateji });
+    const kaydet = () => GM.depo.yaz("altiliAyar", { gun: S.gun, butce: S.butce, birim: S.birim, misli: S.misli, mod: S.mod });
     const yenile = () => { kaydet(); GM.sayfalar.altili(el); };
     el.querySelectorAll("#gunCip .cip").forEach((b) => (b.onclick = () => { S.gun = b.dataset.g; S.sabit = {}; yenile(); }));
     el.querySelector("#butce").onchange = (e) => { S.butce = Math.max(1, +e.target.value || 1); yenile(); };
     el.querySelector("#birim").onchange = (e) => { S.birim = Math.max(0.01, +e.target.value || 1); yenile(); };
-    el.querySelector("#strateji").onchange = (e) => { S.strateji = e.target.value; S.sabit = {}; yenile(); };
+    el.querySelector("#misli").onchange = (e) => { S.misli = Math.max(1, Math.round(+e.target.value || 1)); yenile(); };
+    el.querySelectorAll("#modCip .cip").forEach((b) => (b.onclick = () => { S.mod = b.dataset.mod; S.sabit = {}; yenile(); }));
+    const kk = el.querySelector("#kuponKaydet");
+    if (kk) kk.onclick = () => {
+      const l = GM.depo.al("kuponlar", []);
+      l.push({ id: Date.now().toString(36), kaydedildi: new Date().toISOString(), tarih: gun.tarih, hipodrom: gun.hipodrom, mod: M.ad,
+        ayaklar: ayaklar.map((a, i) => ({ kosuNo: a.kosu.no, secim: kupon.secim[i].slice().sort((x, y) => x - y) })),
+        kolon: kupon.kombinasyon, tutar: kupon.tutar, birim: S.birim, misli: S.misli });
+      GM.depo.yaz("kuponlar", l.slice(-50));
+      GM.toast("Kupon kaydedildi");
+      GM.sayfalar.altili(el);
+    };
+    el.querySelectorAll("[data-sil]").forEach((b) => (b.onclick = () => {
+      GM.depo.yaz("kuponlar", GM.depo.al("kuponlar", []).filter((k) => k.id !== b.dataset.sil));
+      GM.sayfalar.altili(el);
+    }));
     el.querySelector("#otomatik").onclick = () => { S.sabit = {}; yenile(); };
     el.querySelectorAll("tr[data-ayak]").forEach((tr) => (tr.onclick = (e) => {
       if (e.target.closest("a")) return;
@@ -137,7 +204,7 @@
       yenile();
     }));
     const kp = el.querySelector("#kopyala");
-    const tamMetin = `${gun.hipodrom} ${GM.tarih(gun.tarih)} Altılı\n${kuponMetni}\n${kupon ? kupon.kombinasyon + " kombinasyon · " + kupon.tutar.toLocaleString("tr-TR") + " TL" : ""}`;
+    const tamMetin = `${gun.hipodrom} ${GM.tarih(gun.tarih)} Altılı\n${kuponMetni}\n${kupon ? kupon.kombinasyon + " kolon × " + kolonFiyat.toLocaleString("tr-TR") + " TL = " + kupon.tutar.toLocaleString("tr-TR") + " TL" : ""}`;
     if (kp) kp.onclick = async () => {
       try { await navigator.clipboard.writeText(tamMetin); GM.toast("Kupon kopyalandı"); }
       catch { prompt("Kuponu kopyalayın:", tamMetin); }

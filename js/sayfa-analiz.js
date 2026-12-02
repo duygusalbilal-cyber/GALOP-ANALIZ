@@ -3,6 +3,7 @@
   const V = GM.V;
   let S = { gun: null, ...GM.depo.al("analizAyar", {}) };
 
+  const KATEGORI_SIRA = ["banko", "favori", "lider", "hiz", "bitirici", "arkadan", "plase", "yukselen", "jokeyuyum", "surpriz", "bomba", "supheli"];
   const gd = (x) => (x ? `${x.g.mesafe}m <b class="num">${GM.derece(x.g.dereceler[x.g.mesafe])}</b>` : "—");
 
   function kosuBolumu(d) {
@@ -19,12 +20,22 @@
       <div class="izgara" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         ${ozetKutu("🥇 Galoplarda önde", d.lider, (s) => (s.ortalama ? `ort. 800m <b class="num">${GM.derece(s.ortalama.ort["800"])}</b> · puan ${s.galopPuani}` : `${gd(s.enIyiGalop)} · puan ${s.enIyiGalop?.puan ?? "—"}`))}
         ${ozetKutu("⚡ Önden gidebilir", d.hizli, (s) => (s.ortalama ? `ort. 600m <b class="num">${GM.derece(s.ortalama.ort["600"])}</b>` : gd(s.hiz)))}
-        ${ozetKutu("🏁 Arkadan gelebilir", d.bitirici, (s) => `son 400${s.ortalama ? " ort." : ""}: <b class="num">${GM.derece(s.ortalama ? s.ortalama.ort["400"] : s.son400.t)}</b>`)}
+        ${ozetKutu("🏆 En güçlü bitirici", d.bitirici, (s) => `son 400${s.ortalama ? " ort." : ""}: <b class="num">${GM.derece(s.ortalama ? s.ortalama.ort["400"] : s.son400.t)}</b>`)}
         ${d.bombalar.length ? d.bombalar.map((b) => ozetKutu("💣 Bomba adayı", b, (s) => `kâğıtta ${s.kagitRank}., galopta ${s.galopRank}.`)).join("") : ozetKutu("💣 Bomba adayı", null)}
       </div>
 
+      <div class="satir" style="margin:10px 0 4px;gap:6px">
+        <span class="rozet ${d.yeterlilik.seviye === "Yüksek" ? "yesil" : d.yeterlilik.seviye === "Orta" ? "sari" : "kirmizi"}" title="${GM.esc(d.yeterlilik.acik)}">📊 Veri yeterliliği: ${d.yeterlilik.seviye}</span>
+        <span class="rozet" title="${GM.esc(d.tempo.acik)}">🏇 Tempo: ${GM.esc(d.tempo.seviye)}</span>
+      </div>
+      <p class="alt-baslik" style="margin:0 0 8px">${GM.esc(d.yeterlilik.acik)}</p>
+
+      <div class="kategori-liste">${KATEGORI_SIRA.map((kod) => d.satirlar.filter((x) => x.roller.includes(kod)).map((x) => `
+        <div class="kategori"><div class="kat-ust">${GM.rolRozet(kod)} <a href="#/at/${encodeURIComponent(x.atId)}"><b>${x.no} · ${GM.esc(x.at)}</b></a></div>
+        <div class="kat-neden">${GM.esc((x.nedenler && x.nedenler[kod]) || V.ROLLER[kod].acik)}</div></div>`).join("")).join("") || '<div class="alt-baslik">Kategori atanamadı (veri yetersiz).</div>'}</div>
+
       <div class="bilgi-not" style="font-size:14px;color:var(--metin)">
-        <b>📝 Yorum</b><ul style="margin:6px 0 0;padding-left:18px">${d.yorum.map((c) => `<li>${GM.esc(c)}</li>`).join("")}</ul>
+        <b>📝 Otomatik yorum</b> <small style="color:var(--soluk)">(kural tabanlı; yukarıdaki gerçek verilerden üretilir)</small><ul style="margin:6px 0 0;padding-left:18px">${d.yorum.map((c) => `<li>${GM.esc(c)}</li>`).join("")}</ul>
       </div>
 
       <div class="tablo-sar"><table class="t">
@@ -47,7 +58,23 @@
             <td class="n">%${(s.olasilik * 100).toFixed(0)}</td>
           </tr>`;
         }).join("")}</tbody></table></div>
+      ${karsilastirma(d)}
     </section>`;
+  }
+
+  function karsilastirma(d) {
+    const deger = (x, m) => x.ortalama?.ort?.[m] ?? x.enIyi?.[m]?.t ?? null;
+    const blok = (m) => {
+      const l = d.satirlar.map((x) => ({ x, v: deger(x, m) })).filter((y) => y.v != null).sort((a, b) => a.v - b.v);
+      if (l.length < 2) return "";
+      const en = l[0].v, kotu = l[l.length - 1].v;
+      return `<div class="kars-blok"><h4>${m}m</h4>${l.map(({ x, v }) => {
+        const w = kotu === en ? 100 : 35 + (65 * (kotu - v)) / (kotu - en);
+        return `<div class="kars-satir"><span class="kars-ad">${x.no} ${GM.esc(x.at)}</span><span class="kars-cubuk"><i style="width:${w.toFixed(0)}%"></i></span><span class="num kars-d">${GM.derece(v).replace(/^0\./, "")}</span></div>`;
+      }).join("")}</div>`;
+    };
+    const ic = ["400", "600", "800", "1000"].map(blok).join("");
+    return ic ? `<details class="acilir" style="margin-top:10px"><summary>📊 Galop karşılaştırması (atlar yan yana)</summary><div><p class="alt-baslik" style="margin-top:0">Ortalama galop varsa o, yoksa atın bu mesafedeki en iyi galop derecesi. Uzun çubuk = daha hızlı.</p><div class="kars">${ic}</div></div></details>` : "";
   }
 
   function ozetKutu(baslik, s, detay) {
