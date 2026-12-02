@@ -1,0 +1,32 @@
+name: Yapay zekâ yorumları (Gemini)
+on:
+  push:
+    branches: [main]
+    paths: ["scraper/ai-yorum.mjs", ".github/workflows/ai-yorum.yml"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: galop-guncelleme
+  cancel-in-progress: false
+jobs:
+  yorum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scraper/ai-yorum.mjs
+        env:
+          TZ: Europe/Istanbul
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      - run: |
+          git add data/ || true
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git config user.name "galop-bot"; git config user.email "galop-bot@users.noreply.github.com"
+          git commit -m "Yapay zekâ yorumları güncellendi"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 5; done
+          exit 1

@@ -2,7 +2,7 @@
 // Yapay zekâ yarış yorumu (Google Gemini). YALNIZCA GitHub Actions içinde, depo sırrı
 // GEMINI_API_KEY ile çalışır; anahtar hiçbir zaman siteye/ön yüze yazılmaz.
 // Model, uygulamanın hesapladığı GERÇEK verileri alır ve yalnızca bunları yorumlar.
-// Çıktı: data/yorumlar.json + data/yorumlar.js
+// Çıktı: data/yorumlar.json + data/yorumlar.js (ayrıca .github/workflows/ai-yorum.yml ile elle çalıştırılabilir)
 //
 // Ortam değişkenleri:
 //   GEMINI_API_KEY   (zorunlu, GitHub Secrets)

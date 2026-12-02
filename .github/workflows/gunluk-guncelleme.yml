@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {} # Actions sekmesinden elle çalıştırma
   push:
     branches: [main]
-    paths: ["scraper/**", "!scraper/kesif.mjs", "!scraper/debug/**", ".github/workflows/gunluk-guncelleme.yml"] # toplayıcı güncellenince hemen dene
+    paths: ["scraper/**", "!scraper/kesif.mjs", "!scraper/ai-yorum.mjs", "!scraper/debug/**", ".github/workflows/gunluk-guncelleme.yml"] # toplayıcı güncellenince hemen dene
 
 permissions:
   contents: write
