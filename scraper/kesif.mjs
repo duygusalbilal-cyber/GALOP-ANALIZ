@@ -26,18 +26,13 @@ async function dene(ad, url) {
   } finally { await bekle(1500); }
 }
 
-// hipodromx: şehir (ComboId) ve ırk (Tur) filtreleri
-for (const [ad, url] of [
-  ["hx-ist-tur0", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=0"],
-  ["hx-ist-tur1", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=1"],
-  ["hx-ist-tur2", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=2"],
-  ["hx-ist-3011", "https://www.hipodromx.com/galop.aspx?Tarih=30.11.2026&ComboId=34&Tur=0"],
-  ["hx-adana", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=1&Tur=0"],
-  ["hx-tum-ps", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0&PageSize=500"],
-]) {
-  const h = await dene(ad, url);
-  if (h) out.push("- Sayfa bilgisi: " + ((h.match(/Sayfa \d+-\d+ \(\d+ At\)/) || ["yok"])[0]) + " · satır: " + (h.match(/DXDataRow\d+"/g) || []).length);
-}
+// TJK yarış sonuçları
+const gun = await dene("sonuc-gun", "https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=01%2F12%2F2026");
+const sehirLink = [...new Set([...(gun || "").matchAll(/href="([^"]*Info\/Sehir\/GunlukYarisSonuclari\?[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))];
+out.push("Sonuç şehir linkleri:", ...sehirLink.map((l) => "  - " + l), "");
+for (const l of sehirLink.slice(0, 2)) await dene("sonuc-sehir-" + (l.match(/SehirAdi=([^&]+)/) || [, "x"])[1], "https://www.tjk.org" + l);
+const runs = await (await fetch("https://api.github.com/repos/duygusalbilal-cyber/GALOP-ANALIZ/actions/runs?per_page=8")).json().catch(() => ({}));
+out.push("Son çalışmalar:", ...(runs.workflow_runs || []).map((r) => `  - ${r.name} ${r.event} ${r.status} ${r.conclusion} ${r.created_at}`), "");
 fs.mkdirSync("scraper/debug", { recursive: true });
 fs.writeFileSync("scraper/debug/kesif.md", out.join("\n"));
 console.log(out.join("\n"));
