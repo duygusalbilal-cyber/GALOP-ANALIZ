@@ -38,6 +38,9 @@ for (const kosu of GM.V.kosular) {
   const baslangic = `${kosu.tarih} ${kosu.saat || "23:59"}`;
   if (baslangic <= trSimdi) { atlanan++; continue; } // yarış başlamış/bitmiş: geriye dönük tahmin yok
   const d = GM.V.kosuDetay(kosu);
+  // AGF yayımlanmadıysa ve koşuya 5 saatten fazla varsa bekle (bir sonraki güncellemede daha güncel veriyle kaydedilir)
+  const kalanSaat = (Date.parse(`${kosu.tarih}T${kosu.saat || "23:59"}:00+03:00`) - simdi.getTime()) / 3600e3;
+  if (d.satirlar[0]?.modelTipi !== "AGF + galop" && kalanSaat > 5) { atlanan++; continue; }
   const no = (kod) => d.satirlar.filter((s) => s.roller.includes(kod)).map((s) => s.no);
   kayit.tahminler[kosu.id] = {
     kaydedildi: simdi.toISOString(),
@@ -48,7 +51,7 @@ for (const kosu of GM.V.kosular) {
     ilk3: d.satirlar.slice(0, 3).map((s) => s.no),
     kategoriler: Object.fromEntries(["banko", "favori", "plase", "lider", "hiz", "bitirici", "arkadan", "bomba", "surpriz", "supheli", "yukselen", "jokeyuyum"].map((k) => [k, no(k)])),
     veriYeterliligi: d.yeterlilik.seviye,
-    model: "v3",
+    model: "v4-" + (d.satirlar[0]?.modelTipi || ""),
   };
   eklenen++;
 }

@@ -26,6 +26,7 @@
 
       <div class="satir" style="margin:10px 0 4px;gap:6px">
         <span class="rozet ${d.yeterlilik.seviye === "Yüksek" ? "yesil" : d.yeterlilik.seviye === "Orta" ? "sari" : "kirmizi"}" title="${GM.esc(d.yeterlilik.acik)}">📊 Veri yeterliliği: ${d.yeterlilik.seviye}</span>
+        <span class="rozet" title="AGF yayımlandıysa model AGF + galop + HP + jokey kullanır; yayımlanmadıysa HP + jokey + galop + form. Ağırlıklar geçmiş gerçek sonuçlarla seçildi.">🧠 Model: ${GM.esc(d.satirlar[0]?.modelTipi || "")}</span>
         <span class="rozet" title="${GM.esc(d.tempo.acik)}">🏇 Tempo: ${GM.esc(d.tempo.seviye)}</span>
       </div>
       <p class="alt-baslik" style="margin:0 0 8px">${GM.esc(d.yeterlilik.acik)}</p>

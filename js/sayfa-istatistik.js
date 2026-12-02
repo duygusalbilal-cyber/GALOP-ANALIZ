@@ -43,7 +43,17 @@
     const pct = (d, n) => (n ? `%${Math.round((100 * d) / n)}` : "—");
     const T = window.GALOP_TAHMIN;
 
-    el.innerHTML = `<h1 class="sayfa">Tahmin Başarısı</h1>
+    const P = window.GALOP_PERFORMANS;
+    const yz = (x) => (x == null ? "—" : "%" + Math.round(x * 100));
+    const perfKart = P && P.sonuc ? `<div class="kart" style="margin-bottom:12px"><h3 class="mt0">🧪 Model geriye dönük testi</h3>
+      <p class="alt-baslik" style="margin-bottom:8px">${GM.kisaTarih(P.donem.ilk)}–${GM.kisaTarih(P.donem.son)} arası ${P.sonuc.n} gerçek koşu; her koşu yalnızca o tarihten önceki verilerle tahmin edildi. Kayıtlı (yarış öncesi) tahminlerden ayrı bir ölçümdür.</p>
+      <div class="izgara k4">
+        <div class="istat"><div class="e">Model favorisi kazandı</div><div class="d">${yz(P.sonuc.favoriKazandi)}</div></div>
+        <div class="istat"><div class="e">Model favorisi ilk 3</div><div class="d">${yz(P.sonuc.favoriIlk3)}</div></div>
+        <div class="istat"><div class="e">İlk 3 isabeti</div><div class="d">${yz(P.sonuc.ilk3Isabet)}</div><div class="a">ilk 3 tahminindeki atlar</div></div>
+        <div class="istat"><div class="e">Karşılaştırma: AGF favorisi</div><div class="d">${yz(P.sonuc.agfFavoriKazandi)}</div><div class="a">kazanma</div></div>
+      </div></div>` : "";
+    el.innerHTML = `<h1 class="sayfa">Tahmin Başarısı</h1>${perfKart}
       <p class="alt-baslik">Tahminler her koşudan <b>önce</b> zaman damgasıyla kaydedilir ve sonradan değiştirilmez; sonuçlar TJK'dan otomatik gelir.</p>
       <div class="cipler" id="donemCip">${[["1", "Bugün/dün"], ["7", "Haftalık"], ["30", "Aylık"], ["", "Tümü"]].map(([v, e]) => `<button class="cip ${donem === v ? "aktif" : ""}" data-d="${v}">${e}</button>`).join("")}</div>
       <div class="izgara k4" style="margin:12px 0">

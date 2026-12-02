@@ -256,13 +256,20 @@
   };
 
   V.AGIRLIK = { hazirlik: 0.36, galop: 0.34, hp: 0.1, form: 0.12, jokey: 0.08 };
+  // Sıralama modeli: ağırlıklar ve β, gerçek sonuçlarla geriye dönük testte seçildi (scraper/geri-test.mjs).
+  // AGF (TJK'nın yarış günü yayımladığı oynanma yüzdesi) varsa kullanılır.
+  V.MODEL = {
+    agfli: { agf: 2, galop: 1, hp: 0.5, jokey: 0.25 },
+    agfsiz: { hp: 2, jokey: 1, galop: 1, form: 0.5 },
+    betaAgfli: 5, betaAgfsiz: 5,
+  };
 
   // ------------------------------------------------------------------
   // Yarış sonuçlarından istatistikler (jokey, antrenör, at geçmişi)
   // ------------------------------------------------------------------
   const yeniSayac = () => ({ n: 0, w: 0, i3: 0 });
   V.istatistikKur = function () {
-    const I = (V.istat = { jokey: new Map(), antrenor: new Map(), at: new Map(), jokeyAt: new Map(), kosuSay: 0, ilk: null, son: null });
+    const I = (V.istat = { jokey: new Map(), antrenor: new Map(), at: new Map(), jokeyAt: new Map(), zaman: new Map(), kosuSay: 0, ilk: null, son: null });
     for (const k of V.sonuclar) {
       const n = k.kosanlar.length;
       I.kosuSay++;
@@ -279,6 +286,12 @@
         const atId = GM.atSlug(GM.temizAd(r.at));
         ekle(I.jokey, r.jokey);
         ekle(I.antrenor, r.antrenor);
+        for (const [tur, ad] of [["jokey", r.jokey], ["antrenor", r.antrenor]]) {
+          if (!ad) continue;
+          const key = tur + "|" + ad;
+          if (!I.zaman.has(key)) I.zaman.set(key, []);
+          I.zaman.get(key).push({ tarih: k.tarih, sira: r.sira });
+        }
         ekle(I.jokeyAt, r.jokey && `${r.jokey}|${atId}`);
         if (!I.at.has(atId)) I.at.set(atId, []);
         I.at.get(atId).push({ kosuId: k.id, tarih: k.tarih, hipodrom: k.hipodrom, no: k.no, mesafe: k.mesafe, pist: k.pist, cins: k.cins, irk: k.irk,
@@ -286,6 +299,13 @@
       }
     }
     for (const l of I.at.values()) l.sort((a, b) => b.tarih.localeCompare(a.tarih));
+  };
+  /** Belirli bir tarihten ÖNCEKİ sonuçlarla jokey/antrenör istatistiği (geleceği görmeden) */
+  V.oncekiIstat = (tur, ad, tarih) => {
+    const l = (V.istat && V.istat.zaman.get(tur + "|" + ad)) || [];
+    const x = { n: 0, w: 0, i3: 0 };
+    for (const r of l) if (r.tarih < tarih) { x.n++; if (r.sira === 1) x.w++; if (r.sira <= 3) x.i3++; }
+    return x.n ? x : null;
   };
   V.atSonuclari = (atId) => (V.istat && V.istat.at.get(atId)) || [];
   V.oranMetni = (x) => (x && x.n ? `${x.n} yarışta ${x.w} birincilik, ${x.i3} ilk üç (%${Math.round((100 * x.w) / x.n)})` : "sonuç verisi yok");
@@ -305,10 +325,26 @@
   // ------------------------------------------------------------------
   // Elle eklenen "ortalama galop" dereceleri (data/elle-galoplar.js)
   // ------------------------------------------------------------------
+  /** Atın son 'gun' gündeki galoplarından mesafe bazında ortalama derece (kenter hariç) — gerçek galop kayıtlarından hesaplanır */
+  V.otoOrtalama = function (atId, tarih, gun = 60) {
+    const l = V.galoplariAl(atId, { once: tarih < V.refTarih() ? tarih : V.refTarih(), sonra: GM.gunEkle(tarih, -gun) }).filter((g) => g.tur !== "Kenter");
+    if (!l.length) return null;
+    const top = {}, say = {};
+    for (const g of l) for (const [m, t] of Object.entries(g.dereceler)) {
+      if (!["400", "600", "800", "1000", "1200", "1400"].includes(m)) continue;
+      top[m] = (top[m] || 0) + t; say[m] = (say[m] || 0) + 1;
+    }
+    const ortalama = {};
+    for (const m of Object.keys(top)) ortalama[m] = Math.round((top[m] / say[m]) * 100) / 100;
+    return Object.keys(ortalama).length ? { ortalama, adet: say, galopSayisi: l.length, kaynak: "oto" } : null;
+  };
+  /** Önce elle girilen ortalama (ekran görüntüsü), yoksa galop kayıtlarından otomatik ortalama */
   V.ortalamaBul = (kosu, at) => {
     const l = (window.GALOP_ELLE && window.GALOP_ELLE.ortalamalar) || [];
     const id = GM.atSlug(GM.temizAd(at));
-    return l.find((o) => o.tarih === kosu.tarih && o.hipodrom === kosu.hipodrom && GM.atSlug(o.at) === id) || null;
+    const elle = l.find((o) => o.tarih === kosu.tarih && o.hipodrom === kosu.hipodrom && GM.atSlug(o.at) === id);
+    if (elle) return { ...elle, kaynak: "elle" };
+    return V.otoOrtalama(id, kosu.tarih);
   };
   /** Koşu içinde ortalama galop dereceleri sıralaması: no -> { ort, puan, p400, pHiz } (0-100, hızlı = yüksek) */
   V.ortalamaPuanlari = function (kosu) {
@@ -350,21 +386,45 @@
       const hz = h.veriYok ? (op?.puan != null ? 50 : 45) : h.skor;
       // Ortalama galop varsa: galop verisi olmayan atta tek başına, olan atta yarı yarıya kullanılır
       const gp = op?.puan != null ? (h.veriYok ? op.puan : 0.5 * op.puan + 0.5 * galop) : h.veriYok ? 40 : galop;
-      const js = V.istat?.jokey.get(k.jokey) || null;
+      const js = k.jokey ? V.oncekiIstat("jokey", k.jokey, kosu.tarih) : null;
       const jokeyN = js && js.n >= 8 ? Math.max(10, Math.min(95, 50 + (js.w / js.n - 0.1) * 250)) : 50;
-      const guc = A.hazirlik * hz + A.galop * gp + A.hp * hp + A.form * form + A.jokey * jokeyN;
       const enIyi = V.enIyiDereceler(k.atId);
       const atId = GM.atSlug(GM.temizAd(k.at));
+      const agfM = String(k.agf || "").match(/%\s*(\d+(?:[.,]\d+)?)/);
       return { ...k, hazirlik: h, galopPuani: op?.puan != null ? Math.round(gp) : galop, ortalama: op || null, hpN: Math.round(hp), formN: form, jokeyN: Math.round(jokeyN),
-        jokeyStat: js, antrenorStat: (k.antrenor && V.istat?.antrenor.get(k.antrenor)) || null, jokeyAt: V.istat?.jokeyAt.get(`${k.jokey}|${atId}`) || null,
-        uyum: V.uyum(atId, kosu), guc: Math.round(guc * 10) / 10, enIyi };
+        jokeyStat: js, antrenorStat: k.antrenor ? V.oncekiIstat("antrenor", k.antrenor, kosu.tarih) : null, jokeyAt: V.istat?.jokeyAt.get(`${k.jokey}|${atId}`) || null,
+        uyum: V.uyum(atId, kosu), enIyi,
+        _f: {
+          galop: op?.puan ?? (h.veriYok ? null : galop),
+          hp: k.hp ?? null,
+          jokey: js && js.n >= 5 ? (js.w + 0.5) / (js.n + 5) : null,
+          agf: agfM ? parseFloat(agfM[1].replace(",", ".")) : null,
+          form: k.son6 ? form : null,
+        } };
     });
-    // softmax -> kazanma olasılığı (model)
-    const T = 17; // sıcaklık: büyüdükçe olasılıklar dengelenir (gerçek veride favori ~%25-45)
-    const mx = Math.max(...satirlar.map((s) => s.guc));
-    const us = satirlar.map((s) => Math.exp((s.guc - mx) / T));
+    // Koşu içi sıra yüzdelikleri (eksik veri = nötr 0,5) ve geriye dönük testle seçilen ağırlıklar
+    const yuzdelik = (f) => {
+      const v = satirlar.map((x) => x._f[f]);
+      const s2 = v.map((x, i) => [x, i]).filter(([x]) => x != null).sort((a, b) => b[0] - a[0]);
+      const out = v.map(() => 0.5);
+      s2.forEach(([, i], r) => (out[i] = s2.length > 1 ? 1 - r / (s2.length - 1) : 0.5));
+      return out;
+    };
+    const agfVar = satirlar.filter((x) => x._f.agf != null).length >= Math.max(2, satirlar.length / 2);
+    const W = agfVar ? V.MODEL.agfli : V.MODEL.agfsiz;
+    const P = Object.fromEntries(Object.keys(W).map((f) => [f, yuzdelik(f)]));
+    const wTop = Object.values(W).reduce((a, b) => a + b, 0);
+    satirlar.forEach((x, i) => {
+      x.guc = Math.round((1000 * Object.entries(W).reduce((t, [f, w]) => t + w * P[f][i], 0)) / wTop) / 10;
+      x.bilesenler = Object.fromEntries(Object.keys(W).map((f) => [f, Math.round(P[f][i] * 100)]));
+    });
+    // softmax -> kazanma olasılığı (model); β geriye dönük testte log-olabilirliğe göre seçildi
+    const beta = agfVar ? V.MODEL.betaAgfli : V.MODEL.betaAgfsiz;
+    const mx = Math.max(...satirlar.map((x) => x.guc));
+    const us = satirlar.map((x) => Math.exp(((x.guc - mx) / 100) * beta));
     const top = us.reduce((a, b) => a + b, 0);
-    satirlar.forEach((s, i) => (s.olasilik = us[i] / top));
+    satirlar.forEach((x, i) => (x.olasilik = us[i] / top));
+    satirlar.forEach((x) => (x.modelTipi = agfVar ? "AGF + galop" : "galop + HP + jokey"));
     satirlar.sort((a, b) => b.guc - a.guc);
     satirlar.forEach((s, i) => (s.sira = i + 1));
     return satirlar;

@@ -13,6 +13,7 @@
 <body>
   <header class="ust">
     <div class="ust-ic">
+      <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
       <a class="logo" href="#/galoplar">
         <span class="logo-ikon">🏇</span>
         <span><b>Galop Merkezi</b><small>Galop · İdman · Altılı analizi</small></span>
@@ -23,6 +24,34 @@
     </div>
   </header>
 
+  <div class="cekmece-arka gizli" id="cekmeceArka"></div>
+  <aside class="cekmece" id="cekmece" aria-label="Menü">
+    <div class="cek-bas">🏇 <b>Galop Merkezi</b><button id="cekKapat" aria-label="Kapat">✕</button></div>
+    <div class="cek-grup">Yarış günü</div>
+    <a href="#/program">🗓️ Yarış Programı</a>
+    <a href="#/analiz">🔎 Koşu Analizi ve Tahmin</a>
+    <a href="#/altili">🎫 Altılı Oluşturucu</a>
+    <a href="#/sonuclar">🏁 Yarış Sonuçları</a>
+    <div class="cek-grup">Galoplar</div>
+    <a href="#/galoplar">⏱️ En İyi Galoplar</a>
+    <a href="#/ortalama">📊 Ortalama Galoplar</a>
+    <a href="#/detayli">📈 Detaylı Galoplar</a>
+    <a href="#/idman">📋 İdman Programları</a>
+    <div class="cek-grup">Analizler</div>
+    <a href="#/jokey">🧢 Jokey Analizi</a>
+    <a href="#/antrenor">🧑‍🏫 Antrenör Analizi</a>
+    <a href="#/beraber">🤝 Beraber Koşular</a>
+    <a href="#/kazanan">🏆 Favori ve Kazanan İstatistikleri</a>
+    <a href="#/rekorlar">🥇 Geçmiş Dereceler</a>
+    <a href="#/istatistik">🎯 Tahmin Başarısı</a>
+    <div class="cek-grup">Benim</div>
+    <a href="#/takip">⭐ Takip Listem</a>
+    <a href="#/atlar">🐎 At Arama ve Profiller</a>
+    <a href="#/hesap">🧮 Derece Hesaplama</a>
+    <a href="#/veri">⚙️ Veri ve Ayarlar</a>
+    <div class="cek-not">Veriler TJK ve hipodromx'ten otomatik toplanır. Oranlar, canlı yayın ve haberler için resmi kaynakları kullanın.</div>
+  </aside>
+
   <main id="icerik"><div class="yukleniyor">Galop verileri yükleniyor…</div></main>
   <div class="cevrimdisi gizli" id="cevrimdisi">📡 İnternet bağlantısı yok — kayıtlı veriler gösteriliyor, güncelleme yapılamıyor.</div>
 
@@ -30,7 +59,7 @@
     <a href="#/galoplar" data-nav="galoplar"><span class="i">⏱️</span>Galoplar</a>
     <a href="#/analiz" data-nav="analiz"><span class="i">🔎</span>Analiz</a>
     <a href="#/altili" data-nav="altili"><span class="i">🎫</span>Altılı</a>
-    <a href="#/idman" data-nav="idman"><span class="i">📋</span>İdman</a>
+    <a href="#/program" data-nav="program"><span class="i">🗓️</span>Program</a>
     <a href="#/atlar" data-nav="atlar"><span class="i">🐎</span>Atlar</a>
   </nav>
 
@@ -39,6 +68,7 @@
   <script src="data/elle-galoplar.js"></script>
   <script src="data/tahminler.js" onerror="window.GALOP_TAHMIN=null"></script>
   <script src="data/yorumlar.js" onerror="window.GALOP_YORUM=null"></script>
+  <script src="data/model-performans.js" onerror="window.GALOP_PERFORMANS=null"></script>
   <script src="js/yardimci.js"></script>
   <script src="js/motor.js"></script>
   <script src="js/idman-programlari.js"></script>
@@ -48,6 +78,7 @@
   <script src="js/sayfa-idman.js"></script>
   <script src="js/sayfa-atlar.js"></script>
   <script src="js/sayfa-veri.js"></script>
+  <script src="js/sayfa-gun.js"></script>
   <script src="js/sayfa-istatistik.js"></script>
   <script src="js/app.js"></script>
 </body>
