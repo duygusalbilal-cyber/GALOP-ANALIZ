@@ -85,7 +85,8 @@ async function modelBul() {
     const surum = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
     const uygun = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => m.name.replace(/^models\//, ""))
       .filter((n) => /^gemini-/.test(n) && !/image|tts|live|embedding|audio|robotics|computer/.test(n));
-    const puan = (n) => surum(n) * 10 + (/flash/.test(n) ? 3 : 0) + (/lite/.test(n) ? -1 : 0) + (/preview|exp/.test(n) ? -4 : 0);
+    // Hızlı ve ücretsiz kotası geniş "flash-lite" modelleri önce, sonra "flash"; deneysel/özel adlı modeller sona
+    const puan = (n) => (/flash-lite/.test(n) ? 200 : /flash/.test(n) ? 100 : 0) + surum(n) + (/preview|exp|argon|carbon|hydrogen|-\d{3,}$/.test(n) ? -150 : 0);
     ADAYLAR = uygun.sort((a, b) => puan(b) - puan(a));
   } catch (e) { console.warn("Model listesi alınamadı:", e.message); }
   if (MODEL) ADAYLAR = [MODEL, ...ADAYLAR.filter((x) => x !== MODEL)];
@@ -107,26 +108,37 @@ function modelDegistir(mesaj) {
 async function uret(veri) {
   const govde = {
     contents: [{ role: "user", parts: [{ text: TALIMAT + "\n\nVERİ:\n" + JSON.stringify(veri) }] }],
-    generationConfig: { temperature: 0.3, responseMimeType: "application/json", maxOutputTokens: 1200 },
+    generationConfig: { temperature: 0.3, responseMimeType: "application/json", maxOutputTokens: 2048 },
   };
-  let gecis = 0;
-  for (let deneme = 1; deneme <= 3; deneme++) {
-    if (gecis++ > 8) break;
-    const r = await fetch(`${API}/models/${MODEL}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ANAHTAR }, body: JSON.stringify(govde),
-      signal: AbortSignal.timeout(60000),
-    });
-    if (r.status === 429 || r.status >= 500) { await bekle(15000 * deneme); continue; }
-    const j = await r.json();
-    if ((r.status === 404 || r.status === 400) && /model/i.test(j.error?.message || "") && /not found|no longer available|not supported/i.test(j.error?.message || "")) {
-      if (modelDegistir(j.error.message)) { deneme--; continue; }
+  let sonHata = "";
+  for (let tur = 0; tur < 6 && MODEL; tur++) {
+    let r, j;
+    try {
+      r = await fetch(`${API}/models/${MODEL}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ANAHTAR }, body: JSON.stringify(govde),
+        signal: AbortSignal.timeout(120000),
+      });
+      j = await r.json().catch(() => ({}));
+    } catch (e) {
+      sonHata = `${MODEL}: ${e.message}`;
+      console.warn("   ", sonHata);
+      if (tur % 2 === 1) modelDegistir(""); // aynı modelde iki kez zaman aşımı: sıradakine geç
+      continue;
     }
-    if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ""}`.slice(0, 200));
-    const metin = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
-    const temiz = metin.replace(/^```(json)?|```$/g, "").trim();
+    const mesaj = j.error?.message || "";
+    if (r.status === 404 || (r.status === 400 && /model/i.test(mesaj))) { sonHata = `${MODEL}: ${r.status} ${mesaj.slice(0, 120)}`; console.warn("   ", sonHata); modelDegistir(mesaj); continue; }
+    if (r.status === 429 || r.status >= 500) {
+      sonHata = `${MODEL}: ${r.status} ${mesaj.slice(0, 120)}`; console.warn("   ", sonHata);
+      if (r.status === 429 && /quota|limit: 0|exceeded/i.test(mesaj) && tur % 2 === 1) modelDegistir("");
+      await bekle(10000 * (tur + 1));
+      continue;
+    }
+    if (!r.ok) throw new Error(`${r.status} ${mesaj}`.slice(0, 200));
+    const metin = j.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
+    const temiz = metin.replace(/^\s*```(json)?/, "").replace(/```\s*$/, "").trim();
     return JSON.parse(temiz);
   }
-  throw new Error("Yanıt alınamadı (kota/zaman aşımı)");
+  throw new Error(sonHata || "Yanıt alınamadı");
 }
 
 /** Modelin verdiği at numaralarını gerçek koşanlarla doğrula; olmayanları at */
