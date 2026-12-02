@@ -34,6 +34,7 @@ let eklenen = 0, atlanan = 0;
 
 for (const kosu of GM.V.kosular) {
   if (kayit.tahminler[kosu.id]) continue; // değiştirilmez
+  if (kosu.tarih !== trSimdi.slice(0, 10)) continue; // yalnızca bugünün koşuları: en güncel galoplarla kaydedilsin
   const baslangic = `${kosu.tarih} ${kosu.saat || "23:59"}`;
   if (baslangic <= trSimdi) { atlanan++; continue; } // yarış başlamış/bitmiş: geriye dönük tahmin yok
   const d = GM.V.kosuDetay(kosu);

@@ -15,11 +15,27 @@ Türkiye ve dünyadan **en iyi galopları**, **idman hazırlıklarını**, **at 
 | 🐎 **At Profilleri** | Arama, ülke/ırk filtresi, form puanına göre sıralama · profil: en iyi dereceler, form grafiği (puan veya mesafe derecesi + eğilim çizgisi), hazırlık analizi, tüm galop geçmişi, favoriler, kişisel notlar |
 | 🔄 **Veri** | Günlük otomatik güncelleme · JSON/CSV içe aktarma · JSON/CSV (Excel) dışa aktarma · ülke bazında kapsam |
 
+## Veri kaynakları (gerçek veri)
+
+| Veri | Kaynak | Güncelleme |
+|---|---|---|
+| Yarış programı (at, jokey, kilo, HP, son 6, antrenör, sahip, orijin) | TJK günlük program şehir sayfaları | Günde 4 kez |
+| Galop dereceleri | hipodromx.com günlük galop sayfaları (şehir bazında) + TJK idman istatistikleri (koşacaklar) | Günde 4 kez |
+| Ortalama galoplar | Elle eklenen ekran görüntüsü verisi (`data/elle-galoplar.json`) | Elle |
+| Yarış sonuçları (sıra, derece, ganyan, AGF, jokey, antrenör) | TJK günlük sonuç şehir sayfaları | Günde 4 kez, 180 gün saklanır |
+| Tahmin kaydı | `scraper/tahmin-kaydet.mjs` — yalnızca o günün **başlamamış** koşuları, bir kez yazılır, değiştirilmez | Her güncellemede |
+
+Uygulama sahte/uydurma veri göstermez: verisi olmayan alanlar "veri yok" olarak işaretlenir. Jokey/antrenör başarı oranları yalnızca toplanan gerçek sonuçlardan hesaplanır ve zamanla birikir.
+
+## Analiz kategorileri
+
+🔒 Banko · ⭐ Favori · 🎯 Plase · 🥇 Galoplarda önde · ⚡ Önden gidebilir · 🏆 En güçlü bitirici · 🏁 Arkadan gelebilir · 📈 Formu yükselen · 👑 Jokey-at uyumu · 🚀 Sürpriz · 💣 Bomba · ⚠️ Riskli favori — her birinin altında seçilme nedeni yazar. Her koşu için **veri yeterliliği** ve **tempo** tahmini gösterilir; otomatik yorum, gerçek verilerden ayrı bir kutuda "kural tabanlı" etiketiyle sunulur.
+
 ## Puanlar nasıl hesaplanıyor?
 
 - **Galop puanı:** Derecenin aynı mesafe + ırktaki tüm galoplar içindeki yüzdelik sırası. Durum (rahat galop daha değerli), pist türü, pist durumu ve kenter için düzeltme yapılır.
 - **Hazırlık skoru (100):** son galop zamanlaması 20 · galop sıklığı 15 · mesafeye uygun dayanıklılık 15 · keskinlik (son 10 günde kısa tempolu iş) 10 · galop kalitesi 25 · form eğilimi 10 · pist uyumu 5.
-- **Güç puanı (altılı):** %40 hazırlık + %35 galop kalitesi + %12 handikap puanı (koşu içinde) + %13 son 6 yarış formu. Olasılıklar güç puanlarından softmax ile türetilir. Ağırlıklar `js/motor.js` → `V.AGIRLIK` içinde.
+- **Güç puanı (altılı):** %36 hazırlık + %34 galop kalitesi (ortalama galop varsa onunla) + %10 handikap puanı (koşu içinde) + %12 son 6 yarış formu + %8 jokey başarı oranı (en az 8 binişlik gerçek sonuç varsa). Olasılıklar güç puanlarından softmax ile türetilir. Ağırlıklar `js/motor.js` → `V.AGIRLIK` içinde.
 - **Kupon:** Her ayak en güçlü atla başlar; bütçe dolana kadar, maliyeti en az artırıp tutma olasılığını en çok artıran at eklenir.
 
 > Bu analizler istatistiksel tahmindir, kazanç garantisi vermez. Bahis 18 yaş altına yasaktır.

@@ -202,6 +202,48 @@ function ornekKaydet(ad, html) {
 }
 
 const PROGRAM_GUNLERI = [];
+const TJK_IDMAN_BASLIKLARI = ["At Adı", "Irk", "Cins.", "Yaş", "1400m", "1200m", "1000m", "800m", "600m", "400m", "200m", "Durum", "İ. Tarihi", "İ. Hip.", "P.Dur", "Pist", "İ. Türü", "İ. Jokeyi", "Detay"];
+
+/** TJK İdman İstatistikleri veri uç noktası (sayfalı). params: { QueryParameter_tarih | QueryParameter_IDMANTARIH | QueryParameter_SehirId ... } */
+const BITIS = Date.now() + (Number(process.env.SURE_DK) || 45) * 60e3; // toplam süre sınırı
+async function tjkIdmanSorgu(params, etiket, { tekSayfa = false, sessiz = false } = {}) {
+  const sonuc = [];
+  if (Date.now() > BITIS) { console.log(`  ${etiket}: süre doldu, atlandı`); return sonuc; }
+  const gorulen = new Set();
+  for (let sayfa = 1; sayfa <= 40 && Date.now() < BITIS; sayfa++) {
+    const q = new URLSearchParams({ ...params, ...(sayfa > 1 ? { PageNumber: String(sayfa) } : {}) });
+    const url = `https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?${q}`;
+    let html;
+    try { html = await getir(url, { gecikmeMs: 1200 }); }
+    catch (e) { if (!sessiz) raporla(`İdman sorgusu ${etiket} s${sayfa}`, url, null, e.message); break; }
+    let tablolar = tablolariAyristir(html);
+    if (!tablolar.length && /<tr/i.test(html)) {
+      // Veri uç noktası yalnızca satır döndürürse bilinen başlıkları ekle
+      tablolar = tablolariAyristir(`<table><tr>${TJK_IDMAN_BASLIKLARI.map((b) => `<th>${b}</th>`).join("")}</tr>${html}</table>`);
+    }
+    if (sayfa === 1 && !sessiz) raporla(`İdman sorgusu ${etiket}`, url, html);
+    let yeniAdet = 0;
+    for (const t of tablolar) {
+      for (const g of tablodanGaloplar(t, { ad: "TJK İdman İstatistikleri", ulke: "TR", tabanUrl: "https://www.tjk.org/TR/YarisSever/Info/" })) {
+        if (gorulen.has(g.id)) continue;
+        gorulen.add(g.id); sonuc.push(g); yeniAdet++;
+      }
+    }
+    if (!yeniAdet || tekSayfa) break; // sayfalama bitti veya desteklenmiyor
+  }
+  if (!sessiz) console.log(`  ${etiket}: ${sonuc.length} galop`);
+  return sonuc;
+}
+
+/** Listeyi en fazla 'adet' eş zamanlı işle */
+async function paralel(liste, adet, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(adet, liste.length) }, async () => {
+    while (i < liste.length) await fn(liste[i++]);
+  }));
+}
+
+
 // TJK şehir kimlikleri (program sayfalarından öğrenilenler data/sehirler.json'a kaydedilir)
 const SEHIR_DOSYA = path.join(KOK, "data", "sehirler.json");
 const SEHIR_KIMLIK = (() => {
