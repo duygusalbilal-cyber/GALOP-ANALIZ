@@ -34,6 +34,7 @@
         <div class="kategori"><div class="kat-ust">${GM.rolRozet(kod)} <a href="#/at/${encodeURIComponent(x.atId)}"><b>${x.no} · ${GM.esc(x.at)}</b></a></div>
         <div class="kat-neden">${GM.esc((x.nedenler && x.nedenler[kod]) || V.ROLLER[kod].acik)}</div></div>`).join("")).join("") || '<div class="alt-baslik">Kategori atanamadı (veri yetersiz).</div>'}</div>
 
+      ${aiKutu(d)}
       <div class="bilgi-not" style="font-size:14px;color:var(--metin)">
         <b>📝 Otomatik yorum</b> <small style="color:var(--soluk)">(kural tabanlı; yukarıdaki gerçek verilerden üretilir)</small><ul style="margin:6px 0 0;padding-left:18px">${d.yorum.map((c) => `<li>${GM.esc(c)}</li>`).join("")}</ul>
       </div>
@@ -75,6 +76,23 @@
     };
     const ic = ["400", "600", "800", "1000"].map(blok).join("");
     return ic ? `<details class="acilir" style="margin-top:10px"><summary>📊 Galop karşılaştırması (atlar yan yana)</summary><div><p class="alt-baslik" style="margin-top:0">Ortalama galop varsa o, yoksa atın bu mesafedeki en iyi galop derecesi. Uzun çubuk = daha hızlı.</p><div class="kars">${ic}</div></div></details>` : "";
+  }
+
+  /** Gemini yorumu (data/yorumlar.json) — gerçek istatistiklerden ayrı ve etiketli */
+  function aiKutu(d) {
+    const kayit = window.GALOP_YORUM && window.GALOP_YORUM.yorumlar && window.GALOP_YORUM.yorumlar[d.kosu.id];
+    if (!kayit) return "";
+    const y = kayit.yorum;
+    const ad = (no) => { const s = d.satirlar.find((x) => x.no === no); return s ? `${no} ${GM.esc(s.at)}` : String(no); };
+    const liste = (b, l) => (l && l.length ? `<div style="margin-top:6px"><b>${b}</b><ul style="margin:4px 0 0;padding-left:18px">${l.map((x) => `<li><b>${ad(x.no)}</b> — ${GM.esc(x.neden)}</li>`).join("")}</ul></div>` : "");
+    return `<div class="kart ai-kutu">
+      <div class="satir" style="justify-content:space-between"><b>🤖 Yapay zekâ yorumu</b><span class="rozet" title="Yorum, yalnızca bu sayfadaki gerçek verilere dayanarak üretildi">${GM.esc(kayit.model)} · ${new Date(kayit.olusturuldu).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</span></div>
+      <p style="margin:6px 0 0">${GM.esc(y.ozet)}</p>
+      ${y.tempo ? `<p style="margin:6px 0 0"><b>Tempo:</b> ${GM.esc(y.tempo)}</p>` : ""}
+      ${liste("Güçlü adaylar", y.gucluler)}${liste("Zayıf yönler", y.zayifYonler)}${liste("Sürpriz ihtimali", y.surprizler)}
+      ${y.veriNotu ? `<p class="alt-baslik" style="margin:8px 0 0">📊 ${GM.esc(y.veriNotu)}</p>` : ""}
+      <p class="alt-baslik" style="margin:6px 0 0">Yapay zekâ yorumudur; yanılabilir. Rakamlar için yukarıdaki gerçek verilere bakın.</p>
+    </div>`;
   }
 
   function ozetKutu(baslik, s, detay) {

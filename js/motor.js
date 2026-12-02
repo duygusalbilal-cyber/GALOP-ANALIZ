@@ -590,6 +590,8 @@
       try {
         const t = await fetch(url.replace(/veri\.json.*$/, "tahminler.json") + "?t=" + Date.now(), { cache: "no-store" });
         if (t.ok) window.GALOP_TAHMIN = await t.json();
+        const y = await fetch(url.replace(/veri\.json.*$/, "yorumlar.json") + "?t=" + Date.now(), { cache: "no-store" });
+        if (y.ok) window.GALOP_YORUM = await y.json();
       } catch {}
       if (!sessiz) GM.toast(`Güncellendi: ${v.galoplar.length} galop`);
       return true;

@@ -317,3 +317,5 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .ust-ayar { width: 36px; height: 36px; flex-basis: 36px; font-size: 19px; }
   .ust-ic { gap: 8px; }
 }
+
+.ai-kutu { border: 1px solid var(--mavi); background: linear-gradient(180deg, rgba(47,111,176,.07), transparent); font-size: 14px; }

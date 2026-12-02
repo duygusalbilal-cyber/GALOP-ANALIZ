@@ -27,6 +27,12 @@ Türkiye ve dünyadan **en iyi galopları**, **idman hazırlıklarını**, **at 
 
 Uygulama sahte/uydurma veri göstermez: verisi olmayan alanlar "veri yok" olarak işaretlenir. Jokey/antrenör başarı oranları yalnızca toplanan gerçek sonuçlardan hesaplanır ve zamanla birikir.
 
+## Yapay zekâ yorumu (Gemini)
+
+`scraper/ai-yorum.mjs`, günlük güncellemede bugünün ve yarının başlamamış koşuları için Google Gemini'den yorum alır. Modele yalnızca uygulamanın hesapladığı gerçek veriler gönderilir; "uydurma" yasaktır ve modelin verdiği at numaraları gerçek koşanlarla doğrulanır. Sonuç `data/yorumlar.json` dosyasına yazılır ve Analiz sayfasında "🤖 Yapay zekâ yorumu" etiketiyle, gerçek istatistiklerden ayrı gösterilir.
+
+Kurulum: **Settings → Secrets and variables → Actions → New repository secret** → ad `GEMINI_API_KEY`, değer = API anahtarınız. Anahtar hiçbir zaman sitenin koduna yazılmaz. İsteğe bağlı model seçimi için **Variables** sekmesine `GEMINI_MODEL` eklenebilir.
+
 ## Analiz kategorileri
 
 🔒 Banko · ⭐ Favori · 🎯 Plase · 🥇 Galoplarda önde · ⚡ Önden gidebilir · 🏆 En güçlü bitirici · 🏁 Arkadan gelebilir · 📈 Formu yükselen · 👑 Jokey-at uyumu · 🚀 Sürpriz · 💣 Bomba · ⚠️ Riskli favori — her birinin altında seçilme nedeni yazar. Her koşu için **veri yeterliliği** ve **tempo** tahmini gösterilir; otomatik yorum, gerçek verilerden ayrı bir kutuda "kural tabanlı" etiketiyle sunulur.
