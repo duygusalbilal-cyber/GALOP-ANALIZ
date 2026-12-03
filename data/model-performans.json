@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-02T22:12:38.189Z",
+ "olusturuldu": "2026-12-03T06:51:20.790Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -25,8 +25,8 @@
   "n": 102,
   "favoriKazandi": 0.333,
   "favoriIlk3": 0.618,
-  "ilk3Isabet": 0.565,
-  "logOlabilirlik": -1.885,
+  "ilk3Isabet": 0.562,
+  "logOlabilirlik": -1.884,
   "agfFavoriKazandi": 0.265,
   "hipodrom": {
    "Şanlıurfa": {
