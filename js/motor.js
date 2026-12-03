@@ -259,8 +259,8 @@
   // Sıralama modeli: ağırlıklar ve β, gerçek sonuçlarla geriye dönük testte seçildi (scraper/geri-test.mjs).
   // AGF (TJK'nın yarış günü yayımladığı oynanma yüzdesi) varsa kullanılır.
   V.MODEL = {
-    agfli: { agf: 2, galop: 1, hp: 0.5, jokey: 0.25 },
-    agfsiz: { hp: 2, jokey: 1, galop: 1, form: 0.5 },
+    agfli: { agf: 3, hp: 1, jokey: 1, galop: 0.5, hazirlik: 0.25 },
+    agfsiz: { hp: 2, jokey: 1, galop: 0.5, hazirlik: 0.5, form: 0.5 },
     betaAgfli: 5, betaAgfsiz: 5,
   };
 
@@ -400,6 +400,7 @@
           jokey: js && js.n >= 5 ? (js.w + 0.5) / (js.n + 5) : null,
           agf: agfM ? parseFloat(agfM[1].replace(",", ".")) : null,
           form: k.son6 ? form : null,
+          hazirlik: h.veriYok ? null : h.skor,
         } };
     });
     // Koşu içi sıra yüzdelikleri (eksik veri = nötr 0,5) ve geriye dönük testle seçilen ağırlıklar
