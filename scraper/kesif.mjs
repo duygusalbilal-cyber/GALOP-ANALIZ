@@ -1,38 +1,38 @@
-// TJK galop sayfalarını keşif: hangi adres atın galop geçmişini veriyor? Sonuç: scraper/debug/kesif.md
+// hipodromx keşfi: sayfalama, şehir listesi, at bazlı galop geçmişi bağlantıları. Sonuç: scraper/debug/kesif.md
 import fs from "node:fs";
-import { tablolariAyristir } from "./lib/html-tablo.mjs";
-
-const UA = { "User-Agent": "Mozilla/5.0 GalopMerkezi/1.0", "Accept-Language": "tr-TR,tr;q=0.9" };
-const out = ["# Keşif " + new Date().toISOString(), ""];
+import { hipodromxAyristir } from "./lib/hipodromx.mjs";
+const UA = { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) GalopMerkezi/1.0", "Accept-Language": "tr-TR,tr;q=0.9" };
+const out = ["# hipodromx keşif " + new Date().toISOString(), ""];
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
-async function dene(ad, url) {
+fs.mkdirSync("scraper/debug/kesif", { recursive: true });
+async function al(ad, url) {
   const t0 = Date.now();
   try {
-    const r = await fetch(url, { headers: UA });
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(40000) });
     const html = await r.text();
-    const tab = tablolariAyristir(html);
-    const linkler = [...new Set([...html.matchAll(/href="([^"]*(?:dman|alop|AtId|Atkodu)[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))].slice(0, 15);
-    const sekmeler = [...new Set([...html.matchAll(/>([^<>]{0,40}(?:Galop|İdman|Idman)[^<>]{0,40})</g)].map((m) => m[1].trim()))].slice(0, 15);
-    out.push(`## ${ad}`, `- ${url}`, `- HTTP ${r.status}, ${html.length} karakter, ${Date.now() - t0} ms, ${tab.length} tablo`);
-    tab.slice(0, 4).forEach((t, i) => out.push(`- Tablo ${i + 1}: ${t.basliklar.join(" | ")} (${t.satirlar.length} satır)`, `  - ilk satır: ${JSON.stringify(t.satirlar[0]).slice(0, 400)}`));
-    if (sekmeler.length) out.push("- Galop/İdman geçen metinler: " + sekmeler.join(" ‖ "));
-    if (linkler.length) out.push("- Linkler:", ...linkler.map((l) => "  - " + l));
-    fs.mkdirSync("scraper/debug/kesif", { recursive: true });
-    fs.writeFileSync(`scraper/debug/kesif/${ad.replace(/[^a-z0-9]+/gi, "_").slice(0, 40)}.html`, html.slice(0, 400000));
+    const satir = (html.match(/DXDataRow\d+/g) || []).length;
+    const g = hipodromxAyristir(html, "2026-12-01", (s) => s);
+    const hrefs = [...new Set([...html.matchAll(/href="([^"#]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))];
+    const pager = [...new Set([...html.matchAll(/(PBN|PBP|PN\d+|pageIndex|Page=\d+|DXPager[^"]{0,30})/g)].map((m) => m[1]))].slice(0, 20);
+    out.push(`## ${ad}`, `- ${url}`, `- HTTP ${r.status}, ${html.length} kr, ${Date.now() - t0} ms, DXDataRow ${satir}, ayrıştırılan galop ${g.length}`);
+    const sayfaMetni = (html.match(/Sayfa[^<]{0,60}|Page \d+ of \d+[^<]{0,20}|\d+ kayıt[^<]{0,30}/gi) || []).slice(0, 5);
+    if (sayfaMetni.length) out.push("- sayfa metni: " + sayfaMetni.join(" ‖ "));
+    if (pager.length) out.push("- pager izleri: " + pager.join(", "));
+    out.push("- linkler (" + hrefs.length + "):", ...hrefs.filter((h) => !/\.(css|js|png|jpg|ico)/.test(h)).slice(0, 60).map((h) => "  - " + h));
+    if (g[0]) out.push("- örnek galop: " + JSON.stringify(g[0]).slice(0, 300));
+    fs.writeFileSync(`scraper/debug/kesif/${ad.replace(/[^a-z0-9]+/gi, "_").slice(0, 40)}.html`, html.slice(0, 600000));
     out.push("");
     return html;
-  } catch (e) {
-    out.push(`## ${ad}`, `- ${url}`, `- HATA: ${e.message} (${Date.now() - t0} ms)`, "");
-  } finally { await bekle(1500); }
+  } catch (e) { out.push(`## ${ad}`, `- ${url}`, `- HATA ${e.message}`, ""); return ""; } finally { await bekle(1200); }
 }
-
-// TJK yarış sonuçları
-const gun = await dene("sonuc-gun", "https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=01%2F12%2F2026");
-const sehirLink = [...new Set([...(gun || "").matchAll(/href="([^"]*Info\/Sehir\/GunlukYarisSonuclari\?[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))];
-out.push("Sonuç şehir linkleri:", ...sehirLink.map((l) => "  - " + l), "");
-for (const l of sehirLink.slice(0, 2)) await dene("sonuc-sehir-" + (l.match(/SehirAdi=([^&]+)/) || [, "x"])[1], "https://www.tjk.org" + l);
-const runs = await (await fetch("https://api.github.com/repos/duygusalbilal-cyber/GALOP-ANALIZ/actions/runs?per_page=8")).json().catch(() => ({}));
-out.push("Son çalışmalar:", ...(runs.workflow_runs || []).map((r) => `  - ${r.name} ${r.event} ${r.status} ${r.conclusion} ${r.created_at}`), "");
-fs.mkdirSync("scraper/debug", { recursive: true });
+const kok = await al("kok-bugun", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&Page=0&Tur=0");
+for (const tur of [0, 1, 2, 3]) await al(`ist-0112-tur${tur}`, `https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=${tur}`);
+for (const p of [1, 2]) await al(`ist-0112-page${p}`, `https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=34&Tur=0&Page=${p}`);
+await al("ist-2611-tur0", "https://www.hipodromx.com/galop.aspx?Tarih=26.11.2026&ComboId=34&Tur=0");
+await al("antalya-0112", "https://www.hipodromx.com/galop.aspx?Tarih=01.12.2026&ComboId=7&Tur=0");
+// at sayfası bağlantısı varsa ilkini dene
+const atLink = [...(kok + "").matchAll(/href="([^"]*(?:at\.aspx|AtDetay|atgalop|AtId|atid)[^"]*)"/gi)].map((m) => m[1].replace(/&amp;/g, "&"))[0];
+if (atLink) await al("at-sayfasi", new URL(atLink, "https://www.hipodromx.com/").href);
+for (const u of ["https://www.hipodromx.com/robots.txt", "https://www.hipodromx.com/sitemap.xml"]) await al(u.split("/").pop(), u);
 fs.writeFileSync("scraper/debug/kesif.md", out.join("\n"));
-console.log(out.join("\n"));
+console.log(out.join("\n").slice(0, 3000));
