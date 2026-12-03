@@ -64,7 +64,7 @@
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.idTabs.min.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.jquerytools.min.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/customV5.js?v=1"></script>
-    <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/init.js?v=a6585feb-9d26-4c58-9101-a95495023fc8"></script>
+    <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/init.js?v=52364bda-0dec-4f20-b355-ba1fd7e442dd"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.select-replacr.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.placeholder.js"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.unobtrusive-ajax.min.js"></script>
@@ -1161,6 +1161,15 @@
                             <a id="Karma" data-sehir-id="17" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Karma&amp;Era=today">Karma </a>
                         </li>
                         <li>
+                            <a id="Penn National ABD" data-sehir-id="211" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=211&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Penn%20National%20ABD&amp;Era=today">Penn National ABD (YD 8) </a>
+                        </li>
+                        <li>
+                            <a id="Turfway Park ABD" data-sehir-id="73" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=73&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Turfway%20Park%20ABD&amp;Era=today">Turfway Park ABD (YD 9) </a>
+                        </li>
+                        <li>
+                            <a id="Charles Town ABD" data-sehir-id="80" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=80&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Charles%20Town%20ABD&amp;Era=today">Charles Town ABD (YD 10) </a>
+                        </li>
+                        <li>
                             <a id="Vaal Guney Afrika" data-sehir-id="64" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=64&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Vaal%20Guney%20Afrika&amp;Era=today">Vaal Guney Afrika (YD 1) </a>
                         </li>
                         <li>
@@ -1180,15 +1189,6 @@
                         </li>
                         <li>
                             <a id="Woodbine Kanada" data-sehir-id="70" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=70&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Woodbine%20Kanada&amp;Era=today">Woodbine Kanada (YD 7) </a>
-                        </li>
-                        <li>
-                            <a id="Penn National ABD" data-sehir-id="211" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=211&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Penn%20National%20ABD&amp;Era=today">Penn National ABD (YD 8) </a>
-                        </li>
-                        <li>
-                            <a id="Turfway Park ABD" data-sehir-id="73" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=73&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Turfway%20Park%20ABD&amp;Era=today">Turfway Park ABD (YD 9) </a>
-                        </li>
-                        <li>
-                            <a id="Charles Town ABD" data-sehir-id="80" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=80&amp;QueryParameter_Tarih=03%2F12%2F2026&amp;SehirAdi=Charles%20Town%20ABD&amp;Era=today">Charles Town ABD (YD 10) </a>
                         </li>
             </ul>
         </div>
@@ -1386,4 +1386,7 @@
                                         }
 
                                         else {
-                                            $("th.formaHe
+                                            $("th.formaHeader").hide();
+                                            if (SilkPage?.parent() != null) {
+                                                SilkPage.parent().parent().hide();
+                           
