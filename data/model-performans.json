@@ -1,9 +1,9 @@
 {
- "olusturuldu": "2026-12-03T10:54:04.023Z",
+ "olusturuldu": "2026-12-03T12:41:18.191Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
-  "son": "2026-12-02"
+  "son": "2026-12-03"
  },
  "model": {
   "agfli": {
@@ -24,13 +24,17 @@
   "betaAgfsiz": 5
  },
  "sonuc": {
-  "n": 102,
-  "favoriKazandi": 0.373,
-  "favoriIlk3": 0.667,
-  "ilk3Isabet": 0.549,
-  "logOlabilirlik": -1.935,
-  "agfFavoriKazandi": 0.265,
+  "n": 104,
+  "favoriKazandi": 0.375,
+  "favoriIlk3": 0.673,
+  "ilk3Isabet": 0.551,
+  "logOlabilirlik": -1.927,
+  "agfFavoriKazandi": 0.27,
   "hipodrom": {
+   "İzmir": {
+    "n": 15,
+    "fw": 5
+   },
    "Şanlıurfa": {
     "n": 17,
     "fw": 5
@@ -50,10 +54,6 @@
    "Bursa": {
     "n": 15,
     "fw": 7
-   },
-   "İzmir": {
-    "n": 13,
-    "fw": 4
    }
   }
  }
