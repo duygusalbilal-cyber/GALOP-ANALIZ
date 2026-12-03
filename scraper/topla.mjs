@@ -299,40 +299,87 @@ async function sonuclariTopla(eski, programlar) {
 }
 
 /** hipodromx.com: her şehir (ComboId) ve gün için galoplar. Sayfa başına en çok 20 at gösterildiği için Tur 0/1/2 ayrı sorgulanır. */
-async function hipodromxTopla(kaynak, mevcutGaloplar) {
+// hipodromx tablosu sayfa başına 20 at gösterir; "Hepsini tek sayfada göster" (PBA) geri çağrısı ile tamamı alınır.
+const HX_GRID = "ctl00$ContentPlaceHolder1$ASPxPageControl1$grdGaloplar";
+const HX_GUN_DOSYA = path.join(KOK, "data", "hipodromx-gunler.json");
+function hxFormAlanlari(html) {
+  const f = html.slice(html.indexOf("<form"));
+  const alan = new URLSearchParams();
+  for (const m of f.matchAll(/<input\b[^>]*>/g)) {
+    const n = (m[0].match(/name="([^"]+)"/) || [])[1];
+    if (!n || /type="(submit|image|button)"/.test(m[0])) continue;
+    alan.set(n, (m[0].match(/value="([^"]*)"/) || [, ""])[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
+  }
+  return alan;
+}
+async function hxSayfa(url) {
+  const r = await fetch(url, { headers: { "User-Agent": "GalopMerkezi/1.0 (+https://github.com/; kisisel veri toplama)", "Accept-Language": "tr-TR,tr;q=0.9" }, signal: AbortSignal.timeout(40000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const cerez = (r.headers.getSetCookie?.() || []).map((c) => c.split(";")[0]).join("; ");
+  return { html: await r.text(), cerez };
+}
+async function hxHepsi(url, html, cerez) {
+  const alan = hxFormAlanlari(html);
+  const cmd = "12|PAGERONCLICK3|PBA";
+  alan.set("__CALLBACKID", HX_GRID);
+  alan.set("__CALLBACKPARAM", `c0:GB|${cmd.length};${cmd};`);
+  const r = await fetch(url, { method: "POST", body: alan.toString(), signal: AbortSignal.timeout(60000),
+    headers: { "User-Agent": "GalopMerkezi/1.0 (+https://github.com/; kisisel veri toplama)", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Cookie: cerez, Referer: url } });
+  if (!r.ok) throw new Error("PBA HTTP " + r.status);
+  return (await r.text()).replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\r\\n|\\n/g, "\n").replace(/\\\//g, "/");
+}
+
+async function hipodromxTopla(kaynak) {
   const sonuc = [];
-  const ilk = !mevcutGaloplar.some((g) => g.kaynak === "hipodromx.com");
-  const gun = ilk ? kaynak.ilkCalismaGunSayisi || 21 : kaynak.gunSayisi || 3;
+  const basla = Date.now();
+  const hxBitis = Math.min(BITIS, basla + (kaynak.sureDk || 18) * 60e3);
+  let tamGunler = [];
+  try { tamGunler = JSON.parse(fs.readFileSync(HX_GUN_DOSYA, "utf8")); } catch {}
+  const tam = new Set(tamGunler);
+  const bugun = new Date(Date.now() + 3 * 3600e3);
+  const isoGun = (i) => new Date(bugun.getTime() - i * 864e5).toISOString().slice(0, 10);
+  // Son N gün her çalışmada yenilenir (geç girilen galoplar için); daha eskiler bir kez eksiksiz alınır
+  const gunler = [];
+  for (let i = 0; i < (kaynak.gunSayisi || 4); i++) gunler.push(isoGun(i));
+  for (let i = kaynak.gunSayisi || 4; i < (kaynak.geriGun || 150); i++) if (!tam.has(isoGun(i))) gunler.push(isoGun(i));
   let sehirler = Object.entries(kaynak.sehirler || {});
   try {
-    const d0 = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10).split("-").reverse().join(".");
-    const html = await getir(`https://www.hipodromx.com/galop.aspx?Tarih=${d0}&Page=0&Tur=0`, { gecikmeMs: 800, zamanAsimiMs: 30000 });
+    const { html } = await hxSayfa(`https://www.hipodromx.com/galop.aspx?Tarih=${isoGun(0).split("-").reverse().join(".")}&Page=0&Tur=0`);
     const bulunan = new Map();
     for (const m of html.matchAll(/ComboId=(\d+)&amp;Tur=0"[^>]*>\s*<span[^>]*>([^<]+)</g)) bulunan.set(m[2].trim(), m[1]);
     if (bulunan.size) sehirler = [...bulunan];
   } catch (e) { raporla("hipodromx şehir listesi", "https://www.hipodromx.com/galop.aspx", null, e.message); }
-  let istek = 0, hata = 0;
-  for (let i = 0; i < gun && Date.now() < BITIS; i++) {
-    const iso = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+  let istek = 0, hata = 0, hepsi = 0, gunSay = 0;
+  for (const iso of gunler) {
+    if (Date.now() > hxBitis) break;
     const tarih = iso.split("-").reverse().join(".");
-    for (const [ad, id] of sehirler) {
-      const gorulen = new Set();
-      for (const tur of [0, 1, 2]) {
-        const url = `https://www.hipodromx.com/galop.aspx?Tarih=${tarih}&ComboId=${id}&Tur=${tur}`;
-        try {
-          const html = await getir(url, { gecikmeMs: 800, zamanAsimiMs: 30000, deneme: 2 });
-          istek++;
-          const g = hipodromxAyristir(html, iso, slug).filter((x) => !gorulen.has(x.id));
-          g.forEach((x) => gorulen.add(x.id));
-          sonuc.push(...g);
-          if (istek === 1) raporla(`hipodromx örnek (${ad} ${iso})`, url, html, `${g.length} galop`);
-          if (tur === 0 && g.length < 18) break; // tek sayfaya sığdı, diğer türlere gerek yok
-        } catch (e) { hata++; if (hata <= 3) raporla(`hipodromx hata (${ad} ${iso})`, url, null, e.message); }
-      }
+    let gunHata = 0;
+    // Şehir sayfaları + tüm şehirlerin birleşik sayfası (listede olmayan şehirler, ör. Antalya, için)
+    for (const [ad, id] of [...sehirler, ["Tümü", null]]) {
+      const url = id ? `https://www.hipodromx.com/galop.aspx?Tarih=${tarih}&ComboId=${id}&Tur=0` : `https://www.hipodromx.com/galop.aspx?Tarih=${tarih}&Page=0&Tur=0`;
+      try {
+        const { html, cerez } = await hxSayfa(url);
+        istek++;
+        let g = hipodromxAyristir(html, iso, slug);
+        const toplam = +((html.match(/Sayfa \d+-\d+ \((\d+) At\)/) || [])[1] || 0);
+        if (toplam > g.length) {
+          await bekle(600);
+          const t = await hxHepsi(url, html, cerez);
+          istek++; hepsi++;
+          const g2 = hipodromxAyristir(t, iso, slug);
+          if (g2.length > g.length) g = g2;
+        }
+        sonuc.push(...g);
+        if (istek <= 2) raporla(`hipodromx örnek (${ad} ${iso})`, url, html, `${g.length}/${toplam || g.length} galop`);
+      } catch (e) { hata++; gunHata++; if (hata <= 3) raporla(`hipodromx hata (${ad} ${iso})`, url, null, e.message); }
+      await bekle(kaynak.beklemeMs || 700);
     }
+    if (!gunHata && iso < isoGun(kaynak.gunSayisi || 4) ) tam.add(iso);
+    gunSay++;
   }
-  rapor.push(`hipodromx: ${gun} gün, ${sehirler.length} şehir, ${istek} istek, ${hata} hata, ${sonuc.length} galop\n`);
-  console.log(`  hipodromx: ${sonuc.length} galop (${istek} istek, ${hata} hata)`);
+  try { fs.writeFileSync(HX_GUN_DOSYA, JSON.stringify([...tam].sort())); } catch {}
+  rapor.push(`hipodromx: ${gunSay}/${gunler.length} gün, ${sehirler.length} şehir, ${istek} istek (${hepsi} tümünü göster), ${hata} hata, ${sonuc.length} galop; eksiksiz alınan eski gün: ${tam.size}\n`);
+  console.log(`  hipodromx: ${sonuc.length} galop, ${gunSay} gün (${istek} istek, ${hata} hata)`);
   return sonuc;
 }
 
@@ -500,7 +547,7 @@ async function main() {
     const hx = CONFIG.kaynaklar.find((k) => k.tip === "hipodromx" && k.aktif);
     if (hx) {
       console.log(`→ ${hx.ad}`);
-      yeni.push(...(await hipodromxTopla(hx, mevcutVeri().galoplar)));
+      yeni.push(...(await hipodromxTopla(hx)));
     }
     for (const k of CONFIG.kaynaklar.filter((k) => k.aktif && k.tip !== "tjk-idman" && k.tip !== "hipodromx")) {
       console.log(`→ ${k.ad}`);

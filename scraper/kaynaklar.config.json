@@ -60,8 +60,7 @@
       "tip": "hipodromx",
       "ulke": "TR",
       "aktif": true,
-      "gunSayisi": 3,
-      "ilkCalismaGunSayisi": 21,
+      "gunSayisi": 4,
       "sehirler": {
         "Adana": "1",
         "Ankara": "6",
@@ -73,7 +72,10 @@
         "Şanlıurfa": "63",
         "Kocaeli": "41"
       },
-      "_not": "Her gün ve her şehir için galop sayfası (galop.aspx?Tarih=GG.AA.YYYY&ComboId=ŞEHİR&Tur=0). Şehir kimlikleri sayfadan otomatik bulunur; bu liste yedektir. Sayfa başına 20 at gösterildiği için Tur=1 ve Tur=2 de sorgulanır."
+      "_not": "Her gün ve şehir için galop sayfası alınır; 20'den fazla at varsa tablonun 'hepsini tek sayfada göster' geri çağrısı ile tamamı çekilir. Son 4 gün her çalışmada yenilenir; 150 güne kadar eski günler bir kez eksiksiz alınır (data/hipodromx-gunler.json).",
+      "geriGun": 150,
+      "sureDk": 18,
+      "beklemeMs": 700
     },
     {
       "ad": "TJK İdman İstatistikleri (Türkiye)",
