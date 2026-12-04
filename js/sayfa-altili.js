@@ -1,6 +1,8 @@
 /* Altılı Ganyan kupon oluşturucu */
 (function (GM) {
   const V = GM.V;
+  const BUTCE_MIN = 20, BUTCE_MAX = 12000;
+  const butceSinirla = (x) => Math.min(BUTCE_MAX, Math.max(BUTCE_MIN, Math.round(+x || BUTCE_MIN)));
   let S = { gun: null, butce: 500, birim: 1, misli: 1, mod: "orta", sabit: {}, ...GM.depo.al("altiliAyar", {}) };
   // Kupon modları: en çok kaç kolon ve hangi seçim stratejisi
   const MODLAR = {
@@ -11,6 +13,7 @@
     elle: { ad: "Kendi seçimim", acik: "Atları tek tek siz seçin", oran: null, strateji: null },
   };
   S.sabit = {};
+  S.butce = butceSinirla(S.butce);
 
   function gunler() {
     const m = new Map();
@@ -121,7 +124,7 @@
 
       <div class="kart" style="margin-top:12px">
         <div class="filtre-panel">
-          <label class="alan">Bütçe (TL)<input type="number" id="butce" min="1" step="10" value="${S.butce}" inputmode="decimal"></label>
+          <label class="alan">Bütçe (TL) <small style="text-transform:none;font-weight:400">20–12.000</small><input type="number" id="butce" min="${BUTCE_MIN}" max="${BUTCE_MAX}" step="10" value="${S.butce}" inputmode="decimal"></label>
           <label class="alan">Birim fiyat (TL)<input type="number" id="birim" min="0.01" step="0.05" value="${S.birim}" inputmode="decimal"></label>
           <label class="alan">Misli<input type="number" id="misli" min="1" step="1" value="${S.misli}" inputmode="numeric"></label>
           <label class="alan">&nbsp;<button class="btn ikincil" id="otomatik">↺ Seçimleri sıfırla</button></label>
@@ -139,7 +142,7 @@
         <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))">
           <div class="istat"><div class="e">Kolon</div><div class="d num">${kupon.kombinasyon.toLocaleString("tr-TR")}</div><div class="a">${kupon.secim.map((x) => x.length).join(" × ")}</div></div>
           <div class="istat"><div class="e">Kolon başına</div><div class="d num">${kolonFiyat.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">${S.birim} TL × ${S.misli} misli</div></div>
-          <div class="istat"><div class="e">Toplam</div><div class="d num">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">bütçe ${S.butce} TL</div></div>
+          <div class="istat"><div class="e">Toplam</div><div class="d num">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">bütçe ${S.butce.toLocaleString("tr-TR")} TL${kupon.tutar > BUTCE_MAX ? ' · <b style="color:var(--kirmizi,#c0392b)">üst sınır 12.000 TL aşıldı</b>' : ""}</div></div>
         </div>
         ${kupon.kombinasyon === 0 ? '<div class="bilgi-not">Her ayaktan en az bir at seçin (tablodaki satıra dokunun).</div>' : ""}
         <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(${ayaklar.length > 3 ? 3 : ayaklar.length},minmax(0,1fr))">
@@ -178,7 +181,12 @@
     const yenile = () => { kaydet(); GM.sayfalar.altili(el); };
     el.querySelectorAll("#gunCip .cip").forEach((b) => (b.onclick = () => { S.gun = b.dataset.g; S.sabit = {}; yenile(); }));
     { const c = el.querySelector("#gunCip"), a = c && c.querySelector(".cip.aktif"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - 8; }
-    el.querySelector("#butce").onchange = (e) => { S.butce = Math.max(1, +e.target.value || 1); yenile(); };
+    el.querySelector("#butce").onchange = (e) => {
+      const ham = +e.target.value;
+      S.butce = butceSinirla(ham);
+      if (ham !== S.butce) GM.toast(`Bütçe ${BUTCE_MIN}–${BUTCE_MAX.toLocaleString("tr-TR")} TL arasında olmalı; ${S.butce.toLocaleString("tr-TR")} TL yapıldı`);
+      yenile();
+    };
     el.querySelector("#birim").onchange = (e) => { S.birim = Math.max(0.01, +e.target.value || 1); yenile(); };
     el.querySelector("#misli").onchange = (e) => { S.misli = Math.max(1, Math.round(+e.target.value || 1)); yenile(); };
     el.querySelectorAll("#modCip .cip").forEach((b) => (b.onclick = () => { S.mod = b.dataset.mod; S.sabit = {}; yenile(); }));
