@@ -4,10 +4,11 @@
   let S = { gun: null, butce: 500, birim: 1, misli: 1, mod: "orta", sabit: {}, ...GM.depo.al("altiliAyar", {}) };
   // Kupon modları: en çok kaç kolon ve hangi seçim stratejisi
   const MODLAR = {
-    dar: { ad: "Dar", acik: "En güçlü adaylar, ekonomik", maxKolon: 24, strateji: "banko" },
-    orta: { ad: "Orta", acik: "Güçlüler + mantıklı sürprizler", maxKolon: 144, strateji: "dengeli" },
-    genis: { ad: "Geniş", acik: "Daha fazla at, kapsamlı", maxKolon: 960, strateji: "genis" },
-    elle: { ad: "Kendi seçimim", acik: "Atları tek tek siz seçin", maxKolon: Infinity, strateji: null },
+    // Kupon büyüklüğü bütçeye göre: Dar bütçenin %15'i, Orta %50'si, Geniş bütçenin tamamı
+    dar: { ad: "Dar", acik: "En güçlü adaylar, ekonomik (bütçenin en fazla %15'i)", oran: 0.15, strateji: "banko" },
+    orta: { ad: "Orta", acik: "Güçlüler + mantıklı sürprizler (bütçenin en fazla yarısı)", oran: 0.5, strateji: "dengeli" },
+    genis: { ad: "Geniş", acik: "Daha fazla at, kapsamlı (bütçenin tamamına kadar)", oran: 1, strateji: "genis" },
+    elle: { ad: "Kendi seçimim", acik: "Atları tek tek siz seçin", oran: null, strateji: null },
   };
   S.sabit = {};
 
@@ -100,7 +101,7 @@
         const kolon = secim.reduce((m, x) => m * x.length, 1);
         kupon = { secim, kombinasyon: kolon, tutar: kolon * kolonFiyat, kapsama: kapsamaA.reduce((p, x) => p * x, 1), ayakKapsama: kapsamaA };
       } else {
-        const butce = Math.min(S.butce, M.maxKolon * kolonFiyat);
+        const butce = Math.max(kolonFiyat, S.butce * M.oran);
         kupon = V.kuponOlustur(ayaklar, { butce, birimFiyat: kolonFiyat, strateji: M.strateji, sabit: S.sabit });
       }
     }
@@ -125,7 +126,7 @@
           <label class="alan">Misli<input type="number" id="misli" min="1" step="1" value="${S.misli}" inputmode="numeric"></label>
           <label class="alan">&nbsp;<button class="btn ikincil" id="otomatik">↺ Seçimleri sıfırla</button></label>
         </div>
-        <div class="cipler" id="modCip" style="margin-top:10px">${Object.entries(MODLAR).map(([k, m]) => `<button class="cip ${S.mod === k ? "aktif" : ""}" data-mod="${k}" title="${GM.esc(m.acik)}">${GM.esc(m.ad)}${m.maxKolon !== Infinity ? ` <small>≤${m.maxKolon}</small>` : ""}</button>`).join("")}</div>
+        <div class="cipler" id="modCip" style="margin-top:10px">${Object.entries(MODLAR).map(([k, m]) => `<button class="cip ${S.mod === k ? "aktif" : ""}" data-mod="${k}" title="${GM.esc(m.acik)}">${GM.esc(m.ad)}${m.oran ? ` <small>≤${GM.esc(String(Math.floor(Math.max(kolonFiyat, S.butce * m.oran))))} TL</small>` : ""}</button>`).join("")}</div>
         <p class="alt-baslik" style="margin:8px 0 0">${GM.esc(M.acik)}. Kolon fiyatı = birim fiyat × misli. Birim fiyatı güncel TJK/bayi fiyatına göre girin. Tablolarda bir satıra dokunarak o ayaktaki seçimi değiştirebilirsiniz.</p>
       </div>
 
