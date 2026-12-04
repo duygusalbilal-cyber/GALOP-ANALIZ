@@ -141,7 +141,7 @@
           <div class="istat"><div class="e">Toplam</div><div class="d num">${kupon.tutar.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</div><div class="a">bütçe ${S.butce} TL</div></div>
         </div>
         ${kupon.kombinasyon === 0 ? '<div class="bilgi-not">Her ayaktan en az bir at seçin (tablodaki satıra dokunun).</div>' : ""}
-        <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(${ayaklar.length > 3 ? 3 : ayaklar.length},1fr)">
+        <div class="izgara k3" style="margin-top:10px;grid-template-columns:repeat(${ayaklar.length > 3 ? 3 : ayaklar.length},minmax(0,1fr))">
           ${ayaklar.map((a, i) => `<div class="istat"><div class="e">${i + 1}. Ayak · ${a.kosu.no}. koşu</div><div class="d num" style="font-size:18px">${kupon.secim[i].slice().sort((x, y) => x - y).join("-")}</div><div class="a">${kupon.secim[i].length === 1 ? "BANKO · " : ""}kapsama %${(kupon.ayakKapsama[i] * 100).toFixed(0)}</div></div>`).join("")}
         </div>
         <p style="margin:10px 0 6px;font-size:13px">Model kapsama olasılığı: <b>%${(kupon.kapsama * 100).toFixed(2)}</b> <small style="color:var(--soluk)">(6 ayağın hepsini tutturma ihtimali — modelin tahmini)</small></p>

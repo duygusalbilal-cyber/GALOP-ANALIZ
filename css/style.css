@@ -360,3 +360,34 @@ body.kilit { overflow: hidden; }
 .kart.takip { display: grid; gap: 4px; }
 .kart.takip.kosuyor { border-left: 4px solid var(--altin); }
 .mt0 { margin-top: 0; font-size: 14px; }
+
+/* ---------- iPhone Safari taşma düzeltmeleri ---------- */
+html, body { overflow-x: hidden; max-width: 100%; }
+#icerik, .kart, .izgara > *, .filtre-panel > *, .alan, .baglam label { min-width: 0; }
+input, select, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.alan input, .alan select, .filtre-panel input, .filtre-panel select { width: 100%; }
+.izgara.k4, .filtre-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) {
+  .izgara.k4, .filtre-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .izgara.k2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .izgara.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.istat .d { overflow-wrap: anywhere; }
+.ust-ic { min-width: 0; }
+.logo { min-width: 0; flex: 1 1 auto; }
+.logo > span:last-child, .logo b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-btn, .logo-ikon { flex: 0 0 auto; }
+.ust-sag { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 430px) {
+  .ust { padding-left: 10px; padding-right: 10px; }
+  .ust-sag { display: none; }
+  .menu-btn { width: 36px; height: 36px; flex-basis: 36px; font-size: 20px; }
+  .kart { padding-left: 12px; padding-right: 12px; }
+  .istat .d { font-size: 22px; }
+}
+@media (max-width: 360px) {
+  .logo b { font-size: 14px; }
+  .logo-ikon { display: none; }
+}
+/* iOS Safari: 16px altı yazı boyutlu kutulara dokununca sayfa yakınlaşıp sağa taşıyor; engelle */
+input, select, textarea { font-size: 16px !important; }
