@@ -56,11 +56,16 @@ for (const ba of [2, 3, 4, 5, 6]) for (const bs of [2, 3, 4, 5]) {
   if (!enIyi || r.logOlabilirlik > enIyi.r.logOlabilirlik) enIyi = { ba, bs, r };
 }
 const r = enIyi.r;
+V.MODEL.betaAgfli = enIyi.ba; V.MODEL.betaAgfsiz = enIyi.bs;
+V.modelTercih = "galop";
+const rg = degerlendir();
+V.modelTercih = "karma";
 const cikti = {
   olusturuldu: new Date().toISOString(),
   aciklama: "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
   donem: { ilk: kosular.map((k) => k.tarih).sort()[0], son: kosular.map((k) => k.tarih).sort().pop() },
   model: { ...V.MODEL, betaAgfli: enIyi.ba, betaAgfsiz: enIyi.bs },
+  galopOdakli: { n: rg.n, favoriKazandi: +rg.favoriKazandi.toFixed(3), favoriIlk3: +rg.favoriIlk3.toFixed(3), ilk3Isabet: +rg.ilk3Isabet.toFixed(3) },
   sonuc: { ...r, favoriKazandi: +r.favoriKazandi.toFixed(3), favoriIlk3: +r.favoriIlk3.toFixed(3), ilk3Isabet: +r.ilk3Isabet.toFixed(3), logOlabilirlik: +r.logOlabilirlik.toFixed(3), agfFavoriKazandi: r.agfFavoriKazandi != null ? +r.agfFavoriKazandi.toFixed(3) : null },
 };
 fs.writeFileSync(path.join(KOK, "data", "model-performans.json"), JSON.stringify(cikti, null, 1));

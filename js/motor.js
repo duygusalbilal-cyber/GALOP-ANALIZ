@@ -258,10 +258,14 @@
   V.AGIRLIK = { hazirlik: 0.36, galop: 0.34, hp: 0.1, form: 0.12, jokey: 0.08 };
   // Sıralama modeli: ağırlıklar ve β, gerçek sonuçlarla geriye dönük testte seçildi (scraper/geri-test.mjs).
   // AGF (TJK'nın yarış günü yayımladığı oynanma yüzdesi) varsa kullanılır.
+  V.modelTercih = (() => { try { return JSON.parse(localStorage.getItem("gm_modelTercih")) || "karma"; } catch { return "karma"; } })();
   V.MODEL = {
     agfli: { agf: 3, hp: 1, jokey: 1, galop: 0.5, hazirlik: 0.25 },
     agfsiz: { hp: 2, jokey: 1, galop: 0.5, hazirlik: 0.5, form: 0.5 },
     betaAgfli: 5, betaAgfsiz: 5,
+    // Kullanıcı seçimi: sıralamayı ağırlıklı olarak galop derecesi ve idman hazırlığı belirler
+    galopOdakli: { galop: 3, hazirlik: 2, hp: 0.5, jokey: 0.5 },
+    betaGalop: 4,
   };
 
   // ------------------------------------------------------------------
@@ -412,7 +416,8 @@
       return out;
     };
     const agfVar = satirlar.filter((x) => x._f.agf != null).length >= Math.max(2, satirlar.length / 2);
-    const W = agfVar ? V.MODEL.agfli : V.MODEL.agfsiz;
+    const galopOdakli = V.modelTercih === "galop";
+    const W = galopOdakli ? V.MODEL.galopOdakli : agfVar ? V.MODEL.agfli : V.MODEL.agfsiz;
     const P = Object.fromEntries(Object.keys(W).map((f) => [f, yuzdelik(f)]));
     const wTop = Object.values(W).reduce((a, b) => a + b, 0);
     satirlar.forEach((x, i) => {
@@ -420,12 +425,12 @@
       x.bilesenler = Object.fromEntries(Object.keys(W).map((f) => [f, Math.round(P[f][i] * 100)]));
     });
     // softmax -> kazanma olasılığı (model); β geriye dönük testte log-olabilirliğe göre seçildi
-    const beta = agfVar ? V.MODEL.betaAgfli : V.MODEL.betaAgfsiz;
+    const beta = galopOdakli ? V.MODEL.betaGalop : agfVar ? V.MODEL.betaAgfli : V.MODEL.betaAgfsiz;
     const mx = Math.max(...satirlar.map((x) => x.guc));
     const us = satirlar.map((x) => Math.exp(((x.guc - mx) / 100) * beta));
     const top = us.reduce((a, b) => a + b, 0);
     satirlar.forEach((x, i) => (x.olasilik = us[i] / top));
-    satirlar.forEach((x) => (x.modelTipi = agfVar ? "AGF + galop" : "galop + HP + jokey"));
+    satirlar.forEach((x) => (x.modelTipi = galopOdakli ? "Galop odaklı" : agfVar ? "AGF + galop" : "galop + HP + jokey"));
     satirlar.sort((a, b) => b.guc - a.guc);
     satirlar.forEach((s, i) => (s.sira = i + 1));
     return satirlar;

@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-04T14:42:02.448Z",
+ "olusturuldu": "2026-12-04T16:18:13.831Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -21,7 +21,20 @@
    "form": 0.5
   },
   "betaAgfli": 4,
-  "betaAgfsiz": 5
+  "betaAgfsiz": 5,
+  "galopOdakli": {
+   "galop": 3,
+   "hazirlik": 2,
+   "hp": 0.5,
+   "jokey": 0.5
+  },
+  "betaGalop": 4
+ },
+ "galopOdakli": {
+  "n": 125,
+  "favoriKazandi": 0.168,
+  "favoriIlk3": 0.408,
+  "ilk3Isabet": 0.403
  },
  "sonuc": {
   "n": 125,

@@ -126,3 +126,25 @@ window.GM.sayfalar = window.GM.sayfalar || {};
       <text x="42" y="49" text-anchor="middle">${Math.round(p)}</text></svg>`;
   };
 })(window.GM);
+
+/* Tahmin modeli seçici (Altılı ve Analiz sayfalarında ortak) */
+(function (GM) {
+  GM.modelSecici = function (yenile) {
+    setTimeout(() => document.querySelectorAll("[data-model]").forEach((b) => (b.onclick = () => {
+      GM.V.modelTercih = b.dataset.model;
+      GM.depo.yaz("modelTercih", b.dataset.model);
+      GM.toast(b.dataset.model === "galop" ? "Galop odaklı model seçildi" : "Karma model seçildi");
+      yenile();
+    })));
+    const t = GM.V.modelTercih;
+    const P = window.GALOP_PERFORMANS;
+    return `<div class="model-secici">
+      <div class="e">Sıralama neye göre yapılsın?</div>
+      <div class="cipler">
+        <button class="cip ${t === "galop" ? "aktif" : ""}" data-model="galop">🏇 Galop odaklı${P?.galopOdakli ? ` <small>test %${Math.round(P.galopOdakli.favoriKazandi * 100)}</small>` : ""}</button>
+        <button class="cip ${t !== "galop" ? "aktif" : ""}" data-model="karma">🧠 Karma${P?.sonuc ? ` <small>test %${Math.round(P.sonuc.favoriKazandi * 100)}</small>` : ""}</button>
+      </div>
+      <small>${P?.sonuc ? "“test %” = geçmiş koşularda modelin 1. sıraya koyduğu atın kazanma oranı. " : ""}${t === "galop" ? "Atlar ağırlıklı olarak galop dereceleri ve idman hazırlığına göre sıralanır; HP ve jokey az etkiler. Geçmiş testte Karma modelden daha az isabetli çıktı." : "Galop, idman hazırlığı, HP, jokey ve (yayımlandıysa) AGF birlikte; geçmiş sonuçlarla en iyi çıkan karışım."}</small>
+    </div>`;
+  };
+})(window.GM);

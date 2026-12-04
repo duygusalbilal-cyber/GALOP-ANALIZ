@@ -391,3 +391,7 @@ input, select, textarea { min-width: 0; max-width: 100%; box-sizing: border-box;
 }
 /* iOS Safari: 16px altı yazı boyutlu kutulara dokununca sayfa yakınlaşıp sağa taşıyor; engelle */
 input, select, textarea { font-size: 16px !important; }
+.model-secici { margin: 10px 0; padding: 10px 12px; border: 1px dashed var(--altin); border-radius: 12px; display: grid; gap: 6px; }
+.model-secici .e { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
+.model-secici small { color: var(--soluk); line-height: 1.4; }
+.model-secici .cipler { flex-wrap: wrap; }

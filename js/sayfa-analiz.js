@@ -26,7 +26,7 @@
 
       <div class="satir" style="margin:10px 0 4px;gap:6px">
         <span class="rozet ${d.yeterlilik.seviye === "Yüksek" ? "yesil" : d.yeterlilik.seviye === "Orta" ? "sari" : "kirmizi"}" title="${GM.esc(d.yeterlilik.acik)}">📊 Veri yeterliliği: ${d.yeterlilik.seviye}</span>
-        <span class="rozet" title="AGF yayımlandıysa model AGF + galop + HP + jokey kullanır; yayımlanmadıysa HP + jokey + galop + form. Ağırlıklar geçmiş gerçek sonuçlarla seçildi.">🧠 Model: ${GM.esc(d.satirlar[0]?.modelTipi || "")}</span>
+        <span class="rozet" title="Sayfanın üstündeki seçiciden Galop odaklı ya da Karma modeli seçebilirsiniz.">🧠 Model: ${GM.esc(d.satirlar[0]?.modelTipi || "")}</span>
         <span class="rozet" title="${GM.esc(d.tempo.acik)}">🏇 Tempo: ${GM.esc(d.tempo.seviye)}</span>
       </div>
       <p class="alt-baslik" style="margin:0 0 8px">${GM.esc(d.yeterlilik.acik)}</p>
@@ -140,6 +140,7 @@
       <div class="cipler" id="gunCip">
         ${G.map((g) => `<button class="cip ${S.gun === g.tarih + "|" + g.hipodrom ? "aktif" : ""}" data-g="${g.tarih}|${GM.esc(g.hipodrom)}">${GM.kisaTarih(g.tarih)} ${GM.gunAdi(g.tarih)} · ${GM.esc(g.hipodrom)}</button>`).join("")}
       </div>
+      ${GM.modelSecici(() => GM.sayfalar.analiz(el, param))}
 
       <div class="kart" style="margin-top:12px;border:2px solid var(--altin)">
         <div class="satir" style="justify-content:space-between">

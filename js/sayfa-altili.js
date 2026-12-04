@@ -129,6 +129,7 @@
           <label class="alan">Misli<input type="number" id="misli" min="1" step="1" value="${S.misli}" inputmode="numeric"></label>
           <label class="alan">&nbsp;<button class="btn ikincil" id="otomatik">↺ Seçimleri sıfırla</button></label>
         </div>
+        ${GM.modelSecici(() => GM.sayfalar.altili(el))}
         <div class="cipler" id="modCip" style="margin-top:10px">${Object.entries(MODLAR).map(([k, m]) => `<button class="cip ${S.mod === k ? "aktif" : ""}" data-mod="${k}" title="${GM.esc(m.acik)}">${GM.esc(m.ad)}${m.oran ? ` <small>≤${GM.esc(String(Math.floor(Math.max(kolonFiyat, S.butce * m.oran))))} TL</small>` : ""}</button>`).join("")}</div>
         <p class="alt-baslik" style="margin:8px 0 0">${GM.esc(M.acik)}. Kolon fiyatı = birim fiyat × misli. Birim fiyatı güncel TJK/bayi fiyatına göre girin. Tablolarda bir satıra dokunarak o ayaktaki seçimi değiştirebilirsiniz.</p>
       </div>
