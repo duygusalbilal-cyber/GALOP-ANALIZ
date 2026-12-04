@@ -176,6 +176,7 @@
     const kaydet = () => GM.depo.yaz("altiliAyar", { gun: S.gun, butce: S.butce, birim: S.birim, misli: S.misli, mod: S.mod });
     const yenile = () => { kaydet(); GM.sayfalar.altili(el); };
     el.querySelectorAll("#gunCip .cip").forEach((b) => (b.onclick = () => { S.gun = b.dataset.g; S.sabit = {}; yenile(); }));
+    { const c = el.querySelector("#gunCip"), a = c && c.querySelector(".cip.aktif"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - 8; }
     el.querySelector("#butce").onchange = (e) => { S.butce = Math.max(1, +e.target.value || 1); yenile(); };
     el.querySelector("#birim").onchange = (e) => { S.birim = Math.max(0.01, +e.target.value || 1); yenile(); };
     el.querySelector("#misli").onchange = (e) => { S.misli = Math.max(1, Math.round(+e.target.value || 1)); yenile(); };
