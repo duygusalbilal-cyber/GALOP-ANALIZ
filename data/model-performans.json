@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-05T05:30:27.031Z",
+ "olusturuldu": "2026-12-05T08:48:57.348Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -41,7 +41,7 @@
   "favoriKazandi": 0.366,
   "favoriIlk3": 0.664,
   "ilk3Isabet": 0.552,
-  "logOlabilirlik": -1.894,
+  "logOlabilirlik": -1.895,
   "agfFavoriKazandi": 0.302,
   "hipodrom": {
    "İzmir": {
