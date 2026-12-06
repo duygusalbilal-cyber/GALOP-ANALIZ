@@ -1,9 +1,9 @@
 {
- "olusturuldu": "2026-12-06T11:11:16.039Z",
+ "olusturuldu": "2026-12-06T14:25:11.661Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
-  "son": "2026-12-05"
+  "son": "2026-12-06"
  },
  "model": {
   "agfli": {
@@ -31,29 +31,29 @@
   "betaGalop": 4
  },
  "galopOdakli": {
-  "n": 149,
-  "favoriKazandi": 0.188,
-  "favoriIlk3": 0.423,
-  "ilk3Isabet": 0.414
+  "n": 155,
+  "favoriKazandi": 0.181,
+  "favoriIlk3": 0.413,
+  "ilk3Isabet": 0.409
  },
  "sonuc": {
-  "n": 149,
-  "favoriKazandi": 0.376,
-  "favoriIlk3": 0.671,
-  "ilk3Isabet": 0.55,
-  "logOlabilirlik": -1.885,
+  "n": 155,
+  "favoriKazandi": 0.361,
+  "favoriIlk3": 0.665,
+  "ilk3Isabet": 0.551,
+  "logOlabilirlik": -1.894,
   "agfFavoriKazandi": 0.322,
   "hipodrom": {
+   "İzmir": {
+    "n": 35,
+    "fw": 12
+   },
    "İstanbul": {
     "n": 25,
     "fw": 9
    },
    "Adana": {
     "n": 33,
-    "fw": 12
-   },
-   "İzmir": {
-    "n": 29,
     "fw": 12
    },
    "Antalya": {
