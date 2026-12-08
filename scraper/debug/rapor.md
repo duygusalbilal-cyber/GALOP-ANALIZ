@@ -1,12 +1,12 @@
 # Son çalışma raporu
 
-2026-12-08T09:00:57.680Z
+2026-12-08T11:15:27.818Z
 
-Galop: 4028 · Koşu: 33 · Sonuç: 16
+Galop: 4210 · Koşu: 33 · Sonuç: 16
 
 ### hipodromx örnek (Adana 2026-12-08)
 - URL: https://www.hipodromx.com/galop.aspx?Tarih=08.12.2026&ComboId=1&Tur=0
-- Boyut: 177671 karakter, 0 tablo
+- Boyut: 195628 karakter, 0 tablo
 - Örnek linkler:
   - galop.aspx?Tarih=08.12.2026&Page=0&Tur=0
   - galop.aspx?Tarih=07.12.2026&Page=0&Tur=0
@@ -20,7 +20,7 @@ Galop: 4028 · Koşu: 33 · Sonuç: 16
   - galop.aspx?Tarih=08.12.2026&ComboId=23&Tur=0
   - galop.aspx?Tarih=08.12.2026&ComboId=34&Tur=0
   - galop.aspx?Tarih=08.12.2026&ComboId=35&Tur=0
-- Not: 0/0 galop
+- Not: 4/4 galop
 
 ### hipodromx örnek (Ankara 2026-12-08)
 - URL: https://www.hipodromx.com/galop.aspx?Tarih=08.12.2026&ComboId=6&Tur=0
@@ -40,7 +40,7 @@ Galop: 4028 · Koşu: 33 · Sonuç: 16
   - galop.aspx?Tarih=08.12.2026&ComboId=35&Tur=0
 - Not: 0/0 galop
 
-hipodromx: 5/5 gün, 9 şehir, 68 istek (18 tümünü göster), 0 hata, 3923 galop; eksiksiz alınan eski gün: 150
+hipodromx: 5/5 gün, 9 şehir, 69 istek (19 tümünü göster), 0 hata, 4017 galop; eksiksiz alınan eski gün: 150
 
 ### Gün sayfası 2026-12-08
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=08%2F12%2F2026
@@ -62,7 +62,7 @@ hipodromx: 5/5 gün, 9 şehir, 68 istek (18 tümünü göster), 0 hata, 3923 gal
 
 ### Program Adana 2026-12-08
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=08%2F12%2F2026&SehirAdi=Adana&Era=today
-- Boyut: 997699 karakter, 9 tablo
+- Boyut: 998713 karakter, 9 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (14 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
@@ -94,7 +94,7 @@ hipodromx: 5/5 gün, 9 şehir, 68 istek (18 tümünü göster), 0 hata, 3923 gal
 
 ### Program Antalya 2026-12-08
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=08%2F12%2F2026&SehirAdi=Antalya&Era=today
-- Boyut: 832905 karakter, 8 tablo
+- Boyut: 832887 karakter, 8 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (13 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
@@ -127,13 +127,19 @@ hipodromx: 5/5 gün, 9 şehir, 68 istek (18 tümünü göster), 0 hata, 3923 gal
 
 ### Gün sayfası 2026-12-09
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=09%2F12%2F2026
-- Boyut: 65690 karakter, 0 tablo
+- Boyut: 67581 karakter, 0 tablo
 - Örnek linkler:
   - /TR/YarisSever/Query/Page/IdmanIstatistikleri
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=3&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=tomorrow
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=6&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=tomorrow
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Karma&Era=tomorrow
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=119&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Scottsville%20Guney%20Afrika&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=35&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Lingfield%20Birle%C5%9Fik%20Krall%C4%B1k&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=128&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Dundalk%20%C4%B0rlanda&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=106&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Mahoning%20Valley%20ABD&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=72&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Tampa%20Bay%20Downs%20ABD&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=114&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=San%20Isidro%20Arjantin&Era=tomorrow
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=73&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Turfway%20Park%20ABD&Era=tomorrow
   - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=202&QueryParameter_Tarih=09%2F12%2F2026&SehirAdi=Mountaineer%20ABD&Era=tomorrow
 
 
@@ -243,24 +249,40 @@ hipodromx: 5/5 gün, 9 şehir, 68 istek (18 tümünü göster), 0 hata, 3923 gal
 
 ### İdman sorgusu İstanbul 2026-12-09 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=09%2F12%2F2026&QueryParameter_SehirId=3
-- Boyut: 10549 karakter, 1 tablo
-- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (4 satır)
+- Boyut: 104151 karakter, 1 tablo
+- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (51 satır)
 - Örnek linkler:
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870207
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870272
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=868726
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870711
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870713
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870620
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870596
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870597
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870598
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870599
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870601
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870602
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870603
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870604
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870605
 
 
 ### İdman sorgusu Şanlıurfa 2026-12-09 koşacakları
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=09%2F12%2F2026&QueryParameter_SehirId=6
-- Boyut: 14509 karakter, 1 tablo
-- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (6 satır)
+- Boyut: 104868 karakter, 1 tablo
+- Tablo 1 başlıkları: At Adı | Irk | Cins. | Yaş | 1400m | 1200m | 1000m | 800m | 600m | 400m | 200m | Durum | İ. Tarihi | İ. Hip. | P.Dur | Pist | İ. Türü | İ. Jokeyi | Detay (51 satır)
 - Örnek linkler:
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870582
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870583
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870584
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870585
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870586
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870589
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870590
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870651
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870643
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870645
   - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870647
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870653
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870655
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=869003
-  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=869111
+  - ../Page/../../Info/idmanpistiDetay?1=1&QueryParameter_Id=870648
 
 
 At galop geçmişi: 0 başarılı, 0 hatalı, 0 at
@@ -291,4 +313,4 @@ At galop geçmişi: 0 başarılı, 0 hatalı, 0 at
   - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=117223&Era=yesterday
 - Not: 8 koşu
 
-Sonuçlar: 3 gün, 2 istek, 0 hata, 16 koşu
+Sonuçlar: 3 gün, 4 istek, 0 hata, 16 koşu
