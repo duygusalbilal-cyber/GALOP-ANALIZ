@@ -5,17 +5,19 @@ window.GM.sayfalar = window.GM.sayfalar || {};
   const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const GUNLER = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 
+  GM.aramaMetni = metin => String(metin ?? "").trim().toUpperCase()
+    .normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ");
+
   GM.esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   /** 27.4 -> "0.27.40", 65.5 -> "1.05.50" (TJK yazımı) */
   GM.derece = (sn) => {
     if (sn == null || isNaN(sn)) return "—";
-    const dk = Math.floor(sn / 60);
-    const kalan = sn - dk * 60;
-    const s = Math.floor(kalan);
-    const sl = Math.round((kalan - s) * 100);
-    return `${dk}.${String(s).padStart(2, "0")}.${String(sl === 100 ? 99 : sl).padStart(2, "0")}`;
+    const cs = Math.round(sn * 100);
+    const dk = Math.floor(cs / 6000);
+    const s = Math.floor(cs / 100) % 60;
+    return `${dk}.${String(s).padStart(2, "0")}.${String(cs % 100).padStart(2, "0")}`;
   };
   GM.kmh = (mesafe, sn) => (sn ? ((mesafe / sn) * 3.6).toFixed(1) : "—");
   GM.yuzMetre = (mesafe, sn) => (sn ? ((sn / mesafe) * 100).toFixed(2) : "—");

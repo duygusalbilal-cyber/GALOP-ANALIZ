@@ -8,7 +8,7 @@
   function filtrele() {
     const ref = V.refTarih();
     const sinir = F.donem ? GM.gunEkle(ref, -Number(F.donem)) : null;
-    const ara = F.ara.trim().toLocaleUpperCase("tr-TR");
+    const ara = GM.aramaMetni(F.ara);
     const m = F.mesafe;
     const sonuc = [];
     for (const g of V.galoplar) {
@@ -20,8 +20,8 @@
       if (F.pist && g.pist !== F.pist) continue;
       if (F.durum && g.durum !== F.durum) continue;
       if (F.tur && g.tur !== F.tur) continue;
-      if (F.yas && (F.yas === "4" ? g.yas < 4 : String(g.yas) !== F.yas)) continue;
-      if (ara && !String(g.at).includes(ara) && !String(g.jokey || "").toLocaleUpperCase("tr-TR").includes(ara)) continue;
+      if (F.yas && (F.yas === "4" ? !(g.yas >= 4) : String(g.yas) !== F.yas)) continue;
+      if (ara && !GM.aramaMetni(g.at).includes(ara) && !GM.aramaMetni(g.jokey).includes(ara)) continue;
       if (m && !g.dereceler[m]) continue;
       const mm = m ? Number(m) : g.mesafe;
       sonuc.push({ g, m: mm, t: g.dereceler[mm], p: V.puan(g, mm) });

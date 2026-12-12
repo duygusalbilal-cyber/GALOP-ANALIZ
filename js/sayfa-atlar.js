@@ -19,10 +19,10 @@
 
   GM.sayfalar.atlar = function (el) {
     const ref = V.refTarih();
-    const ara = L.ara.trim().toLocaleUpperCase("tr-TR");
+    const ara = GM.aramaMetni(L.ara);
     const fav = favler();
     let liste = [...V.atlar.values()].filter((a) =>
-      (!ara || a.ad.includes(ara) || String(a.antrenor || "").toLocaleUpperCase("tr-TR").includes(ara)) &&
+      (!ara || GM.aramaMetni(a.ad).includes(ara) || GM.aramaMetni(a.antrenor).includes(ara)) &&
       (!L.ulke || a.ulke === L.ulke) && (!L.irk || a.irk === L.irk) && (!L.sadeceFav || fav.includes(a.id)));
     const bilgi = new Map(liste.map((a) => {
       const g = V.atGaloplari.get(a.id) || [];

@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test scripts/veri.test.mjs",
     "topla": "node scraper/topla.mjs",
     "topla:kuru": "node scraper/topla.mjs --kuru",
     "ornek-veri": "python3 scraper/ornek-veri-uret.py",

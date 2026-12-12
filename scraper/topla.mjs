@@ -644,7 +644,9 @@ async function main() {
     for (const f of ["antrenor", "sahip", "orijin"]) if (r[f] && !a[f]) a[f] = r[f];
     if (!atIdx.has(a.id)) { atIdx.set(a.id, a); atlar.push(a); }
   }
-  try { fs.writeFileSync(SEHIR_DOSYA, JSON.stringify(SEHIR_KIMLIK, null, 1)); } catch {}
+  if (!KURU) {
+    try { fs.writeFileSync(SEHIR_DOSYA, JSON.stringify(SEHIR_KIMLIK, null, 1)); } catch {}
+  }
   const veri = {
     surum: 3,
     guncelleme: new Date().toISOString(),

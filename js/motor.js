@@ -50,6 +50,28 @@
     .replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
   const temizJokey = (j) => String(j || "").replace(/\s*AP\s*Apranti.*$/i, "").replace(/\s+AP$/i, "").trim();
 
+  V.dogrula = (v) => {
+    if (!Array.isArray(v?.galoplar)) throw new Error("Galop listesi bulunamadı");
+    for (const alan of ["atlar", "kosular", "sonuclar", "galoplar"]) {
+      const liste = v[alan] ?? [];
+      if (!Array.isArray(liste)) throw new Error("Geçersiz liste: " + alan);
+      const ids = new Set();
+      for (const [i, x] of liste.entries()) {
+        if (!x?.id || ids.has(x.id)) throw new Error(alan + ": eksik veya tekrarlanan kimlik, kayıt " + (i + 1));
+        ids.add(x.id);
+        if (alan === "galoplar" && (!x.atId || !V.tarihGecerli(x.tarih) ||
+          !x.dereceler || !Object.keys(x.dereceler).length ||
+          Object.values(x.dereceler).some(sn => !Number.isFinite(sn) || sn <= 0)))
+          throw new Error("Geçersiz galop kaydı: " + (i + 1));
+        if ((alan === "kosular" || alan === "sonuclar") &&
+            (!Array.isArray(x.kosanlar) || x.kosanlar.some(r => !r || typeof r.at !== "string")))
+          throw new Error("Geçersiz koşu: " + x.id);
+      }
+    }
+  };
+  V.tarihGecerli = t => /^\d{4}-\d{2}-\d{2}$/.test(t) && Number.isFinite(Date.parse(t)) &&
+    new Date(t).toISOString().slice(0, 10) === t;
+
   V.yukle = function (veri) {
     V.veri = veri || window.GALOP_VERI || { atlar: [], galoplar: [], kosular: [] };
     // Eski kayıtlardaki kirli at adlarını düzelt ve atId'yi yeniden üret
@@ -640,18 +662,22 @@
   // ------------------------------------------------------------------
   V.UZAK_VARSAYILAN = "data/veri.json";
   V.uzaktanGuncelle = async function (sessiz) {
+    if (V.iceAktif) {
+      if (!sessiz) GM.toast("Güncellemek için önce varsayılan veriye dönün");
+      return false;
+    }
     const url = GM.depo.al("uzakUrl", "") || (location.protocol.startsWith("http") ? V.UZAK_VARSAYILAN : "");
     if (!url) { if (!sessiz) GM.toast("Uzak veri adresi ayarlı değil (Veri sekmesi)"); return false; }
     try {
       const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const v = await r.json();
-      if (!v.galoplar) throw new Error("Geçersiz veri");
-      if (V.veri && v.guncelleme && V.veri.guncelleme && v.guncelleme <= V.veri.guncelleme && !GM.depo.al("iceAktarilan", null)) {
+      if (V.iceAktif) return false;
+      V.dogrula(v);
+      if (V.veri && v.guncelleme && V.veri.guncelleme && Date.parse(v.guncelleme) <= Date.parse(V.veri.guncelleme)) {
         if (!sessiz) GM.toast("Veri zaten güncel");
         return false;
       }
-      if (GM.depo.al("iceAktarilan", null)) return false; // kullanıcı kendi verisini yüklemiş, üzerine yazma
       V.yukle(v);
       try {
         const t = await fetch(url.replace(/veri\.json.*$/, "tahminler.json") + "?t=" + Date.now(), { cache: "no-store" });

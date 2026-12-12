@@ -34,7 +34,7 @@
 
   GM.yonlendir = function () {
     const [, ad = "galoplar", param] = (location.hash || "#/galoplar").split("/");
-    const r = ROTALAR[ad] || ROTALAR.galoplar;
+    const r = Object.hasOwn(ROTALAR, ad) ? ROTALAR[ad] : ROTALAR.galoplar;
     document.querySelectorAll(".alt-nav a").forEach((a) => a.classList.toggle("aktif", a.dataset.nav === r.nav));
     document.querySelectorAll(".cekmece a").forEach((a) => a.classList.toggle("aktif", a.getAttribute("href") === "#/" + ad));
     const el = document.getElementById("icerik");
@@ -68,6 +68,7 @@
   document.addEventListener("DOMContentLoaded", async () => {
     baglanti();
     const ice = GM.depo.al("iceAktarilan", null);
+    V.iceAktif = !!ice;
     V.yukle(ice || window.GALOP_VERI);
     GM.yonlendir();
     // Günlük veriyi arka planda kontrol et
