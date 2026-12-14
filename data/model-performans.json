@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-13T14:36:29.131Z",
+ "olusturuldu": "2026-12-14T06:10:05.562Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -34,7 +34,7 @@
   "n": 237,
   "favoriKazandi": 0.181,
   "favoriIlk3": 0.426,
-  "ilk3Isabet": 0.411
+  "ilk3Isabet": 0.409
  },
  "sonuc": {
   "n": 237,
