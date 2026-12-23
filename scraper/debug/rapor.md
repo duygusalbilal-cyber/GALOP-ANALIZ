@@ -1,12 +1,12 @@
 # Son çalışma raporu
 
-2026-12-23T08:39:18.536Z
+2026-12-23T10:56:00.768Z
 
-Galop: 2814 · Koşu: 24 · Sonuç: 8
+Galop: 2814 · Koşu: 32 · Sonuç: 0
 
 ### hipodromx örnek (Adana 2026-12-23)
 - URL: https://www.hipodromx.com/galop.aspx?Tarih=23.12.2026&ComboId=1&Tur=0
-- Boyut: 177835 karakter, 0 tablo
+- Boyut: 177836 karakter, 0 tablo
 - Örnek linkler:
   - galop.aspx?Tarih=23.12.2026&Page=0&Tur=0
   - galop.aspx?Tarih=22.12.2026&Page=0&Tur=0
@@ -24,7 +24,7 @@ Galop: 2814 · Koşu: 24 · Sonuç: 8
 
 ### hipodromx örnek (Ankara 2026-12-23)
 - URL: https://www.hipodromx.com/galop.aspx?Tarih=23.12.2026&ComboId=6&Tur=0
-- Boyut: 177836 karakter, 0 tablo
+- Boyut: 177838 karakter, 0 tablo
 - Örnek linkler:
   - galop.aspx?Tarih=23.12.2026&Page=0&Tur=0
   - galop.aspx?Tarih=22.12.2026&Page=0&Tur=0
@@ -44,22 +44,25 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
 
 ### Gün sayfası 2026-12-23
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=23%2F12%2F2026
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=23%2F12%2F2026 alınamadı: HTTP 429
+- Boyut: 68187 karakter, 0 tablo
+- Örnek linkler:
+  - /TR/YarisSever/Query/Page/IdmanIstatistikleri
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=3&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=6&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Karma&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=132&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Perth%20Ascot%20Avustralya&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=119&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Scottsville%20Guney%20Afrika&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=26&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Deauville%20Fransa&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=97&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Valparaiso%20%C5%9Eili&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=106&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Mahoning%20Valley%20ABD&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=72&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Tampa%20Bay%20Downs%20ABD&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=59&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Philadelphia%20ABD&Era=today
+  - /TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=114&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=San%20Isidro%20Arjantin&Era=today
 
-### Program Adana 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Adana&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Adana&Era=today alınamadı: HTTP 429
-
-### Program İzmir 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=2&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0zmir&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=2&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0zmir&Era=today alınamadı: HTTP 429
 
 ### Program İstanbul 2026-12-23
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=3&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=today
-- Boyut: 683813 karakter, 8 tablo
+- Boyut: 683994 karakter, 8 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (7 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (5 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (11 satır)
@@ -90,19 +93,9 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
                                             
 ```
 
-### Program Bursa 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=4&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Bursa&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=4&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Bursa&Era=today alınamadı: HTTP 429
-
-### Program Ankara 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=5&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Ankara&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=5&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Ankara&Era=today alınamadı: HTTP 429
-
 ### Program Şanlıurfa 2026-12-23
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=6&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=today
-- Boyut: 933013 karakter, 8 tablo
+- Boyut: 933781 karakter, 8 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (11 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (13 satır)
@@ -133,26 +126,6 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
                                             
 ```
 
-### Program Elazığ 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=7&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Elaz%C4%B1%C4%9F&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=7&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Elaz%C4%B1%C4%9F&Era=today alınamadı: HTTP 429
-
-### Program Diyarbakır 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=8&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Diyarbak%C4%B1r&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=8&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Diyarbak%C4%B1r&Era=today alınamadı: HTTP 429
-
-### Program Kocaeli 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=9&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Kocaeli&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=9&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Kocaeli&Era=today alınamadı: HTTP 429
-
-### Program Antalya 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Antalya&Era=today
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=Antalya&Era=today alınamadı: HTTP 429
-
 ### Gün sayfası 2026-12-24
 - URL: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=24%2F12%2F2026
 - Boyut: 0 karakter, 0 tablo
@@ -165,8 +138,36 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
 
 ### Program İzmir 2026-12-24
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=2&QueryParameter_Tarih=24%2F12%2F2026&SehirAdi=%C4%B0zmir&Era=tomorrow
-- Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=2&QueryParameter_Tarih=24%2F12%2F2026&SehirAdi=%C4%B0zmir&Era=tomorrow alınamadı: HTTP 429
+- Boyut: 707357 karakter, 8 tablo
+- Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (9 satır)
+- Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (5 satır)
+- Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
+- Örnek linkler:
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=98915&Era=tomorrow
+  - ../idmanpisti/Kosu?KosuKodu=229219&Atkodu=98915
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=101819&Era=tomorrow
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=96865&Era=tomorrow
+  - ../idmanpisti/Kosu?KosuKodu=229219&Atkodu=96865
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=100439&Era=tomorrow
+  - ../idmanpisti/Kosu?KosuKodu=229219&Atkodu=100439
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=94349&Era=tomorrow
+  - ../idmanpisti/Kosu?KosuKodu=229219&Atkodu=94349
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=100971&Era=tomorrow
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=96791&Era=tomorrow
+  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=112235&Era=tomorrow
+- Not: 8 koşu ayrıştırıldı
+
+İdm hücre örneği:
+```
+
+
+                                                                        <a target="_blank" href="../idmanpisti/Kosu?KosuKodu=229219&amp;Atkodu=98915">      <img style="width:20px; height:20px; float:right;" src="https://medya-cdn.tjk.org/medyaftp/video-play20x20.png" alt="" /></a>
+                                            
+---
+
+
+                                            
+```
 
 ### Program İstanbul 2026-12-24
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=3&QueryParameter_Tarih=24%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=tomorrow
@@ -205,7 +206,7 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
 
 ### Program Antalya 2026-12-24
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&QueryParameter_Tarih=24%2F12%2F2026&SehirAdi=Antalya&Era=tomorrow
-- Boyut: 789590 karakter, 8 tablo
+- Boyut: 790158 karakter, 8 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (7 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (13 satır)
@@ -246,6 +247,11 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 2814 gal
 - Boyut: 0 karakter, 0 tablo
 - Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=23%2F12%2F2026&QueryParameter_SehirId=6 alınamadı: HTTP 429
 
+### İdman sorgusu İzmir 2026-12-24 koşacakları s1
+- URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=24%2F12%2F2026&QueryParameter_SehirId=2
+- Boyut: 0 karakter, 0 tablo
+- Not: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=24%2F12%2F2026&QueryParameter_SehirId=2 alınamadı: HTTP 429
+
 ### İdman sorgusu Antalya 2026-12-24 koşacakları s1
 - URL: https://www.tjk.org/TR/YarisSever/Query/Data/IdmanIstatistikleri?QueryParameter_tarih=24%2F12%2F2026&QueryParameter_SehirId=10
 - Boyut: 0 karakter, 0 tablo
@@ -263,35 +269,19 @@ At galop geçmişi: 0 başarılı, 0 hatalı, 0 at
 - Boyut: 0 karakter, 0 tablo
 - Not: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=23%2F12%2F2026 alınamadı: HTTP 429
 
-### Sonuç hatası İstanbul 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=3&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=today
+### Sonuç gün sayfası hatası 2026-12-22
+- URL: 
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=3&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C4%B0stanbul&Era=today alınamadı: HTTP 429
+- Not: https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=22%2F12%2F2026 alınamadı: HTTP 429
 
-### Sonuç hatası Şanlıurfa 2026-12-23
-- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=6&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=today
+### Sonuç hatası Adana 2026-12-22
+- URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=1&QueryParameter_Tarih=22%2F12%2F2026&SehirAdi=Adana&Era=today
 - Boyut: 0 karakter, 0 tablo
-- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=6&QueryParameter_Tarih=23%2F12%2F2026&SehirAdi=%C5%9Eanl%C4%B1urfa&Era=today alınamadı: HTTP 429
+- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=1&QueryParameter_Tarih=22%2F12%2F2026&SehirAdi=Adana&Era=today alınamadı: HTTP 429
 
-### Sonuç örneği Antalya 2026-12-22
+### Sonuç hatası Antalya 2026-12-22
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=10&QueryParameter_Tarih=22%2F12%2F2026&SehirAdi=Antalya&Era=today
-- Boyut: 760499 karakter, 8 tablo
-- Tablo 1 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (14 satır)
-- Tablo 2 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (9 satır)
-- Tablo 3 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (11 satır)
-- Örnek linkler:
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=111930&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=122329&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=110549&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=112987&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=111185&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=109013&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=107969&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=114398&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=109910&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=109570&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=110025&Era=yesterday
-  - ../../Query/ConnectedPage/AtKosuBilgileri?1=1&QueryParameter_AtId=116352&Era=yesterday
-- Not: 8 koşu
+- Boyut: 0 karakter, 0 tablo
+- Not: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=10&QueryParameter_Tarih=22%2F12%2F2026&SehirAdi=Antalya&Era=today alınamadı: HTTP 429
 
-Sonuçlar: 3 gün, 1 istek, 6 hata, 8 koşu
+Sonuçlar: 3 gün, 2 istek, 5 hata, 0 koşu
