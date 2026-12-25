@@ -6,7 +6,7 @@ const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const hedef = path.join(kok, "www");
 fs.rmSync(hedef, { recursive: true, force: true });
 fs.mkdirSync(hedef);
-for (const x of ["index.html", "gizlilik.html", "manifest.json", "css", "js", "data", "icons"]) {
+for (const x of ["index.html", "gizlilik.html", "manifest.json", "sw.js", "css", "js", "data", "icons"]) {
   fs.cpSync(path.join(kok, x), path.join(hedef, x), { recursive: true });
 }
 console.log("www/ hazırlandı.");

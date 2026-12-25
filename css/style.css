@@ -395,3 +395,6 @@ input, select, textarea { font-size: 16px !important; }
 .model-secici .e { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
 .model-secici small { color: var(--soluk); line-height: 1.4; }
 .model-secici .cipler { flex-wrap: wrap; }
+
+/* Hava kartı */
+.hv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}.hv span{font-size:13px;color:var(--soluk)}.hv b{display:block;font-size:20px;color:var(--metin)}
