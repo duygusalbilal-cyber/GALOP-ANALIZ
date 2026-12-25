@@ -95,7 +95,7 @@
     V.atGaloplari = new Map();
     for (const g0 of V.veri.galoplar || []) {
       const a = V.atlar.get(g0.atId) || {};
-      const g = { ulke: "TR", ...g0, at: g0.at || a.ad, irk: g0.irk || a.irk, ulke: g0.ulke || a.ulke || "TR", yas: g0.yas || a.yas, cinsiyet: g0.cinsiyet || a.cinsiyet };
+      const g = { ...g0, at: g0.at || a.ad, irk: g0.irk || a.irk, ulke: g0.ulke || a.ulke || "TR", yas: g0.yas || a.yas, cinsiyet: g0.cinsiyet || a.cinsiyet };
       if (!g.dereceler || !Object.keys(g.dereceler).length) continue;
       if (!V.atlar.has(g.atId)) V.atlar.set(g.atId, { id: g.atId, ad: g.at, irk: g.irk, ulke: g.ulke, yas: g.yas, cinsiyet: g.cinsiyet, hipodrom: g.hipodrom });
       g.mesafe = V.anaMesafe(g);
