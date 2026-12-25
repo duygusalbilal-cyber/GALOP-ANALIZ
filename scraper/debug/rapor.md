@@ -1,12 +1,12 @@
 # Son çalışma raporu
 
-2026-12-25T12:38:30.305Z
+2026-12-25T12:42:21.389Z
 
 Galop: 1509 · Koşu: 32 · Sonuç: 4
 
 ### hipodromx örnek (Adana 2026-12-25)
 - URL: https://www.hipodromx.com/galop.aspx?Tarih=25.12.2026&ComboId=1&Tur=0
-- Boyut: 177846 karakter, 0 tablo
+- Boyut: 177847 karakter, 0 tablo
 - Örnek linkler:
   - galop.aspx?Tarih=25.12.2026&Page=0&Tur=0
   - galop.aspx?Tarih=24.12.2026&Page=0&Tur=0
@@ -54,7 +54,7 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 1509 gal
 
 ### Program Bursa 2026-12-25
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=4&QueryParameter_Tarih=25%2F12%2F2026&SehirAdi=Bursa&Era=today
-- Boyut: 775406 karakter, 8 tablo
+- Boyut: 775405 karakter, 8 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (11 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (8 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (12 satır)
@@ -88,7 +88,7 @@ hipodromx: 5/5 gün, 9 şehir, 62 istek (12 tümünü göster), 0 hata, 1509 gal
 
 ### Program İzmir 2026-12-25
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=2&QueryParameter_Tarih=25%2F12%2F2026&SehirAdi=%C4%B0zmir&Era=today
-- Boyut: 635643 karakter, 6 tablo
+- Boyut: 635649 karakter, 6 tablo
 - Tablo 1 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (12 satır)
 - Tablo 2 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (11 satır)
 - Tablo 3 başlıkları: Forma | N | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenör | St | HP | Son 6 Y. | KGS | s20 | En İyi D. | Gny | AGF | İdm (10 satır)
@@ -264,7 +264,7 @@ At galop geçmişi: 0 başarılı, 0 hatalı, 0 at
 
 ### Sonuç örneği Bursa 2026-12-25
 - URL: https://www.tjk.org/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=4&QueryParameter_Tarih=25%2F12%2F2026&SehirAdi=Bursa&Era=today
-- Boyut: 350004 karakter, 4 tablo
+- Boyut: 358684 karakter, 4 tablo
 - Tablo 1 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (11 satır)
 - Tablo 2 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (8 satır)
 - Tablo 3 başlıkları: Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP (12 satır)
