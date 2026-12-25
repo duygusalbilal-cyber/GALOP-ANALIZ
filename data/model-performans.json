@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-25T17:18:38.868Z",
+ "olusturuldu": "2026-12-25T19:23:26.417Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -31,22 +31,22 @@
   "betaGalop": 4
  },
  "galopOdakli": {
-  "n": 388,
-  "favoriKazandi": 0.175,
-  "favoriIlk3": 0.443,
-  "ilk3Isabet": 0.405
+  "n": 391,
+  "favoriKazandi": 0.176,
+  "favoriIlk3": 0.448,
+  "ilk3Isabet": 0.406
  },
  "sonuc": {
-  "n": 388,
-  "favoriKazandi": 0.307,
+  "n": 391,
+  "favoriKazandi": 0.309,
   "favoriIlk3": 0.655,
-  "ilk3Isabet": 0.548,
-  "logOlabilirlik": -1.95,
-  "agfFavoriKazandi": 0.294,
+  "ilk3Isabet": 0.549,
+  "logOlabilirlik": -1.947,
+  "agfFavoriKazandi": 0.295,
   "hipodrom": {
    "İzmir": {
-    "n": 75,
-    "fw": 27
+    "n": 78,
+    "fw": 29
    },
    "Bursa": {
     "n": 52,
