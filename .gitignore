@@ -4,3 +4,5 @@ android/
 ios/
 .DS_Store
 scraper/debug/kesif/
+
+__pycache__/
