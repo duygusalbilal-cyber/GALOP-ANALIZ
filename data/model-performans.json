@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-26T16:21:52.602Z",
+ "olusturuldu": "2026-12-26T18:07:46.221Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -31,22 +31,22 @@
   "betaGalop": 4
  },
  "galopOdakli": {
-  "n": 404,
-  "favoriKazandi": 0.178,
-  "favoriIlk3": 0.455,
-  "ilk3Isabet": 0.409
+  "n": 407,
+  "favoriKazandi": 0.182,
+  "favoriIlk3": 0.457,
+  "ilk3Isabet": 0.41
  },
  "sonuc": {
-  "n": 404,
-  "favoriKazandi": 0.312,
-  "favoriIlk3": 0.658,
+  "n": 407,
+  "favoriKazandi": 0.314,
+  "favoriIlk3": 0.661,
   "ilk3Isabet": 0.55,
-  "logOlabilirlik": -1.941,
-  "agfFavoriKazandi": 0.298,
+  "logOlabilirlik": -1.935,
+  "agfFavoriKazandi": 0.303,
   "hipodrom": {
    "İstanbul": {
-    "n": 52,
-    "fw": 15
+    "n": 55,
+    "fw": 17
    },
    "Adana": {
     "n": 105,
