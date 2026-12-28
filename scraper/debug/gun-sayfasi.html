@@ -64,7 +64,7 @@
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.idTabs.min.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.jquerytools.min.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/customV5.js?v=1"></script>
-    <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/init.js?v=e72960d4-4120-42d0-b55c-9ce164cd516a"></script>
+    <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/init.js?v=0a58a31e-9e12-4508-b314-e4e72ac0171a"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.select-replacr.js?v=1"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.placeholder.js"></script>
     <script type="text/javascript" src="https://medya-cdn.tjk.org/medyaftp/Scripts/jquery.unobtrusive-ajax.min.js"></script>
@@ -172,7 +172,7 @@
 
                             <span style="color: white">|</span>
 
-                            <a href='/EN/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=28%2F12%2F2026'>English</a>
+                            <a href='/EN/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=29%2F12%2F2026'>English</a>
 
                             <span style="color: white">|</span>
 
@@ -919,7 +919,7 @@
             if (x == "atkarsilastirma-") {
                 $.ajax({
                     dataType: "html",
-                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=today&KTip=" + 1,
+                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=tomorrow&KTip=" + 1,
                     success: function (data) {
 
                         $("#AtKarsilastirmaDIV-" + y).append(data);
@@ -931,7 +931,7 @@
             if (x == "jokeykarsilastirma-") {
                 $.ajax({
                     dataType: "html",
-                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=today&KTip=" + 4 ,
+                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=tomorrow&KTip=" + 4 ,
                     success: function (data) {
 
                         $("#JokeyKarsilastirmaDIV-" + y).append(data);
@@ -943,7 +943,7 @@
             if (x == "sahipkarsilastirma-") {
                 $.ajax({
                     dataType: "html",
-                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=today&KTip=" + 3 ,
+                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=tomorrow&KTip=" + 3 ,
                     success: function (data) {
 
                         $("#SahipKarsilastirmaDIV-" + y).append(data);
@@ -955,7 +955,7 @@
             if (x == "antrenorkarsilastirma-") {
                 $.ajax({
                     dataType: "html",
-                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=today&KTip=" + 2 ,
+                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=tomorrow&KTip=" + 2 ,
                     success: function (data) {
 
                         $("#AntrenorKarsilastirmaDIV-" + y).append(data);
@@ -967,7 +967,7 @@
             if (x == "hipodromSemasi-") {
                 $.ajax({
                     dataType: "html",
-                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=today&KTip=" + 5 ,                   
+                    url: "/TR/YarisSever/Info/Karsilastirma/Karsilastirma?KosuKodu=" + y + "&amp;Era=tomorrow&KTip=" + 5 ,                   
                     success: function (data) {
                         $("#hipodromSemasiDIV-" + y).append(data);
                     },
@@ -976,8 +976,8 @@
         };
     </script>
 
-    <a style="color:black" href="/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=28/12/2026&amp;Era=today">
-        <h2 class="tableTitle">28.12.2026 Pazartesi Yarış Programı</h2>
+    <a style="color:black" href="/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=29/12/2026&amp;Era=tomorrow">
+        <h2 class="tableTitle">29.12.2026 Salı Yarış Programı</h2>
     </a>
 
 
@@ -987,8 +987,8 @@
 <input id="raceStartTime" name="raceStartTime" time="08:00:00" type="hidden" value="08:00:00" />
 
 <form Class="query" action="/TR/YarisSever/Info/Data/GunlukYarisProgrami" data-ajax="true" data-ajax-complete="onQueryUpdate" data-ajax-loading="#table-loading" data-ajax-method="GET" data-ajax-mode="replace" data-ajax-success="submitSuccesss" data-ajax-update="#dataDiv" id="ajaxForm" method="post">                    <a href="#" title="Önceki Gün" style="font-weight: bold; float: left; color: #7D9F63; font-size: 24px; margin-left: 5px; margin-top: -1px; margin-right: 2px" onclick="changeDatePicker($('.datepicker'), -1)">&lt;</a>
-<input Class="txt datepicker" Style="" id="QueryParameter_Tarih" name="QueryParameter_Tarih" placeholder="Koşu Tarihi" type="text" value="28/12/2026" />                    <a href="#" title="Sonraki Gün" style="font-weight: bold; float: left; color: #7D9F63; font-size: 24px; margin-left: 5px; margin-top: -1px;" onclick="changeDatePicker($('.datepicker'), 1)">&gt;</a>
-<input date="28.12.2026" id="Era" name="Era" type="hidden" value="today" /><input id="Sort" name="Sort" type="hidden" value="" /><input id="OldQueryParameter_Tarih" name="OldQueryParameter_Tarih" type="hidden" value="28/12/2026" />        <input type="checkbox" id="ShowSilk" style="float: left; display: inline;" />
+<input Class="txt datepicker" Style="" id="QueryParameter_Tarih" name="QueryParameter_Tarih" placeholder="Koşu Tarihi" type="text" value="29/12/2026" />                    <a href="#" title="Sonraki Gün" style="font-weight: bold; float: left; color: #7D9F63; font-size: 24px; margin-left: 5px; margin-top: -1px;" onclick="changeDatePicker($('.datepicker'), 1)">&gt;</a>
+<input date="29.12.2026" id="Era" name="Era" type="hidden" value="tomorrow" /><input id="Sort" name="Sort" type="hidden" value="" /><input id="OldQueryParameter_Tarih" name="OldQueryParameter_Tarih" type="hidden" value="29/12/2026" />        <input type="checkbox" id="ShowSilk" style="float: left; display: inline;" />
         <span style="line-height: 24px; display: inline;">Formaları G&#246;ster</span>
 </form>
 
@@ -1152,43 +1152,40 @@
         <div class="race-info">
             <ul class="gunluk-tabs">
                         <li>
-                            <a id="Bursa" data-sehir-id="4" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=4&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Bursa&amp;Era=today">Bursa  (10. Y.G.)</a>
+                            <a id="Adana" data-sehir-id="1" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Adana&amp;Era=tomorrow">Adana  (19. Y.G.)</a>
                         </li>
                         <li>
-                            <a id="Şanlıurfa" data-sehir-id="6" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=6&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=%C5%9Eanl%C4%B1urfa&amp;Era=today">Şanlıurfa  (11. Y.G.)</a>
+                            <a id="Antalya" data-sehir-id="10" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=10&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Antalya&amp;Era=tomorrow">Antalya  (16. Y.G.)</a>
                         </li>
                         <li>
-                            <a id="Karma" data-sehir-id="17" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Karma&amp;Era=today">Karma </a>
+                            <a id="Karma" data-sehir-id="17" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=17&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Karma&amp;Era=tomorrow">Karma </a>
                         </li>
                         <li>
-                            <a id="Kenilworth Guney Afrika" data-sehir-id="117" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=117&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Kenilworth%20Guney%20Afrika&amp;Era=today">Kenilworth Guney Afrika (YD 1) </a>
+                            <a id="Fairview Guney Afrika" data-sehir-id="65" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=65&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Fairview%20Guney%20Afrika&amp;Era=tomorrow">Fairview Guney Afrika (YD 1) </a>
                         </li>
                         <li>
-                            <a id="Southwell Birleşik Krallık" data-sehir-id="36" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=36&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Southwell%20Birle%C5%9Fik%20Krall%C4%B1k&amp;Era=today">Southwell Birleşik Krallık (YD 2) </a>
+                            <a id="Deauville Fransa" data-sehir-id="26" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=26&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Deauville%20Fransa&amp;Era=tomorrow">Deauville Fransa (YD 2) </a>
                         </li>
                         <li>
-                            <a id="Pornichet La Baule Fransa" data-sehir-id="84" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=84&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Pornichet%20La%20Baule%20Fransa&amp;Era=today">Pornichet La Baule Fransa (YD 3) </a>
+                            <a id="Wolverhampton Birleşik Krallık" data-sehir-id="33" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=33&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Wolverhampton%20Birle%C5%9Fik%20Krall%C4%B1k&amp;Era=tomorrow">Wolverhampton Birleşik Krallık (YD 3) </a>
                         </li>
                         <li>
-                            <a id="Mahoning Valley ABD" data-sehir-id="106" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=106&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Mahoning%20Valley%20ABD&amp;Era=today">Mahoning Valley ABD (YD 4) </a>
+                            <a id="Mahoning Valley ABD" data-sehir-id="106" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=106&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Mahoning%20Valley%20ABD&amp;Era=tomorrow">Mahoning Valley ABD (YD 4) </a>
                         </li>
                         <li>
-                            <a id="Philadelphia ABD" data-sehir-id="59" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=59&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Philadelphia%20ABD&amp;Era=today">Philadelphia ABD (YD 5) </a>
+                            <a id="Philadelphia ABD" data-sehir-id="59" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=59&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Philadelphia%20ABD&amp;Era=tomorrow">Philadelphia ABD (YD 5) </a>
                         </li>
                         <li>
-                            <a id="Fair Grounds ABD" data-sehir-id="113" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=113&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Fair%20Grounds%20ABD&amp;Era=today">Fair Grounds ABD (YD 6) </a>
+                            <a id="Club Hipico de Concepcion Şili" data-sehir-id="107" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=107&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Club%20Hipico%20de%20Concepcion%20%C5%9Eili&amp;Era=tomorrow">Club Hipico de Concepcion Şili (YD 6) </a>
                         </li>
                         <li>
-                            <a id="Delta Downs ABD" data-sehir-id="171" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=171&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Delta%20Downs%20ABD&amp;Era=today">Delta Downs ABD (YD 7) </a>
+                            <a id="Delta Downs ABD" data-sehir-id="171" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=171&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Delta%20Downs%20ABD&amp;Era=tomorrow">Delta Downs ABD (YD 7) </a>
                         </li>
                         <li>
-                            <a id="Palermo Arjantin" data-sehir-id="589" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=589&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Palermo%20Arjantin&amp;Era=today">Palermo Arjantin (YD 8) </a>
+                            <a id="Turf Paradise ABD" data-sehir-id="533" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=533&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Turf%20Paradise%20ABD&amp;Era=tomorrow">Turf Paradise ABD (YD 8) </a>
                         </li>
                         <li>
-                            <a id="ClubHipico Santiago Şili" data-sehir-id="86" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=86&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=ClubHipico%20Santiago%20%C5%9Eili&amp;Era=today">ClubHipico Santiago Şili (YD 9) </a>
-                        </li>
-                        <li>
-                            <a id="Gavea Brezilya" data-sehir-id="133" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=133&amp;QueryParameter_Tarih=28%2F12%2F2026&amp;SehirAdi=Gavea%20Brezilya&amp;Era=today">Gavea Brezilya (YD 10) </a>
+                            <a id="Gavea Brezilya" data-sehir-id="133" href="/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=133&amp;QueryParameter_Tarih=29%2F12%2F2026&amp;SehirAdi=Gavea%20Brezilya&amp;Era=tomorrow">Gavea Brezilya (YD 9) </a>
                         </li>
             </ul>
         </div>
@@ -1218,8 +1215,8 @@
     <script type="text/javascript">
         var dayNames = ['Pazar', 'Pazartesi','Salı','Çarşamba','Perşembe', 'Cuma', 'Cumartesi'];
 
-        var queryParameterTarih = "28/12/2026";
-        var dayName = dayNames[new Date(2026, 12 - 1, 28).getDay()];
+        var queryParameterTarih = "29/12/2026";
+        var dayName = dayNames[new Date(2026, 12 - 1, 29).getDay()];
 
         $(".tableTitle").html(queryParameterTarih + ' ' + dayName + ' - ' + $(document).attr('title').replace(' | TJK', ''));
         $(".tableTitle").attr("style", "position: relative;top: 19px;left: 50%;margin-left: -90px;display:inline-block;");
@@ -1388,4 +1385,8 @@
                                         else {
                                             $("th.formaHeader").hide();
                                             if (SilkPage?.parent() != null) {
-                        
+                                                SilkPage.parent().parent().hide();
+                                            }
+                                        }
+                                    });
+                                   // $("ul.races-tabs li h3.race-no a.current").css("ba

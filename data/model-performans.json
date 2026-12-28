@@ -1,5 +1,5 @@
 {
- "olusturuldu": "2026-12-28T20:52:14.654Z",
+ "olusturuldu": "2026-12-28T23:26:40.428Z",
  "aciklama": "Geriye dönük test: her koşu yalnızca o tarihten önceki verilerle tahmin edildi.",
  "donem": {
   "ilk": "2026-11-26",
@@ -33,7 +33,7 @@
  "galopOdakli": {
   "n": 437,
   "favoriKazandi": 0.183,
-  "favoriIlk3": 0.46,
+  "favoriIlk3": 0.462,
   "ilk3Isabet": 0.407
  },
  "sonuc": {
